@@ -33,7 +33,10 @@ void main() {
       expect(find.text('Sign in'), findsNWidgets(2));
       expect(find.byType(DsTextField), findsOneWidget);
       expect(find.byType(DsListTile), findsOneWidget);
-      expect(background, DsTheme.light().extension<DsColors>()!.background);
+      expect(
+        background,
+        DsTheme.light().extension<DsTokens>()!.colors.background,
+      );
       expect(tester.takeException(), isNull);
     });
   });

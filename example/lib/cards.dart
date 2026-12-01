@@ -196,7 +196,7 @@ class _CardsHomeBannerState extends State<CardsHomeBanner> {
           return Row(
             children: [
               Icon(Icons.credit_card, color: colors.actionPrimary),
-              const SizedBox(width: DsSpacing.sm),
+              const DsGap(DsSpacingStep.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

@@ -89,6 +89,7 @@ class _FoundationsExampleAppState extends State<FoundationsExampleApp> {
       return MaterialApp(
         theme: DsTheme.light(),
         darkTheme: DsTheme.dark(),
+        themeAnimationStyle: AnimationStyle.noAnimation,
         home: const Scaffold(
           body: Center(child: DsLoadingIndicator(semanticsLabel: 'Starting')),
         ),
@@ -100,6 +101,7 @@ class _FoundationsExampleAppState extends State<FoundationsExampleApp> {
       title: 'Foundations example',
       theme: DsTheme.light(),
       darkTheme: DsTheme.dark(),
+      themeAnimationStyle: AnimationStyle.noAnimation,
       localizationsDelegates: host.localizationsDelegates,
       routerConfig: host.navigator.router,
       builder: (context, child) => Column(

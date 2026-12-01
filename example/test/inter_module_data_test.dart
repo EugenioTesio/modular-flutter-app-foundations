@@ -141,7 +141,7 @@ void main() {
       final context = tester.element(find.byType(DsPageScaffold));
       expect(
         context.dsColors.background,
-        DsTheme.dark().extension<DsColors>()!.background,
+        DsTheme.dark().extension<DsTokens>()!.colors.background,
       );
       expect(find.text('Home'), findsOneWidget);
     });
