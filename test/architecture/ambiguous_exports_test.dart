@@ -13,10 +13,10 @@ void main() {
       final declaration = AppState<int>(() => 0, debugName: 'count');
 
       // When
-      final resolved = (endpoint.url, DsSpacing.md, declaration.debugName);
+      final resolved = (endpoint.url, DsSpacingStep.md, declaration.debugName);
 
       // Then
-      expect(resolved, ('/accounts/v1/balance', 16.0, 'count'));
+      expect(resolved, ('/accounts/v1/balance', DsSpacingStep.md, 'count'));
     });
   });
 }

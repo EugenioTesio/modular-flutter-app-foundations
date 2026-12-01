@@ -79,7 +79,7 @@ class HomeScreen extends StatelessWidget {
               message: 'Card details are unavailable right now.',
             ),
           ),
-          const SizedBox(height: DsSpacing.lg),
+          const DsGap(DsSpacingStep.lg),
           HomeWidgetSlot(
             communication: communication,
             endpoint: transfersShortcut,

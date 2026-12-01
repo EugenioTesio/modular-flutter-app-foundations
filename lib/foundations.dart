@@ -20,10 +20,19 @@
 /// * **Outcomes and exceptions**: [Result] with [Ok] and [Err], and the
 ///   exceptions [ApiException], [StorageException], [NavigationException],
 ///   [DuplicateEndpointException], and [ModularAppStartupException].
-/// * **The unified design system**, re-exported unchanged: tokens such as
-///   [DsSpacing] and [DsColors], the themes [DsTheme.light] and
-///   [DsTheme.dark], and components such as [DsPageScaffold], [DsButton], and
-///   [DsTextField].
+/// * **The unified design system**, re-exported unchanged, with multi-brand
+///   theming:
+///   * Brands are data. [DsBrandParser] reads a [DsBrand] from a brand file,
+///     and [DsContrastGate] reports any color pair of it that is too low in
+///     contrast.
+///   * The App Shell brands the whole app with [DsTheme.light] and
+///     [DsTheme.dark]. A micro app brands its own screens with
+///     [DsBrandScope], and the nearest brand wins.
+///   * Screens read tokens from the nearest brand, such as
+///     [DsThemeContext.dsSpacing] and [DsThemeContext.dsColors], and space
+///     children with [DsGap].
+///   * Components such as [DsPageScaffold], [DsButton], and [DsTextField]
+///     follow the nearest brand.
 /// * **The state-management contract** `switchable_state`, re-exported
 ///   unchanged: declare state with [AppState], read it below a [StateScope],
 ///   and keep screen state with [StateStoreOwner]. The host picks the
