@@ -22,9 +22,10 @@
 ///   [DuplicateEndpointException], and [ModularAppStartupException].
 /// * **The unified design system**, re-exported unchanged, with multi-brand
 ///   theming:
-///   * Brands are data. [DsBrandParser] reads a [DsBrand] from a brand file,
-///     and [DsContrastGate] reports any color pair of it that is too low in
-///     contrast.
+///   * Brands are data. [DsW3cBrandParser] reads a [DsBrand] from a brand
+///     file in the W3C Design Tokens format, other formats extend
+///     [DsBrandParser], and [DsContrastGate] reports any color pair of a
+///     brand that is too low in contrast.
 ///   * The App Shell brands the whole app with [DsTheme.light] and
 ///     [DsTheme.dark]. A micro app brands its own screens with
 ///     [DsBrandScope], and the nearest brand wins.
