@@ -75,7 +75,7 @@ class HomeScreen extends StatelessWidget {
                   'Your cards appear here when the Cards feature is installed.',
             ),
             failed: const DsInlineMessage(
-              tone: DsMessageTone.error,
+              tone: DsFeedbackTone.error,
               message: 'Card details are unavailable right now.',
             ),
           ),
@@ -85,7 +85,7 @@ class HomeScreen extends StatelessWidget {
             endpoint: transfersShortcut,
             notInstalled: const SizedBox.shrink(),
             failed: const DsInlineMessage(
-              tone: DsMessageTone.error,
+              tone: DsFeedbackTone.error,
               message: 'Transfers is unavailable right now.',
             ),
           ),

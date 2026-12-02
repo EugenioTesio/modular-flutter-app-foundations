@@ -188,7 +188,7 @@ class _CardsHomeBannerState extends State<CardsHomeBanner> {
           };
           if (snapshot.data is Err || (snapshot.hasData && body is! Map)) {
             return const DsInlineMessage(
-              tone: DsMessageTone.error,
+              tone: DsFeedbackTone.error,
               message: 'Card details are unavailable right now.',
             );
           }
@@ -212,7 +212,7 @@ class _CardsHomeBannerState extends State<CardsHomeBanner> {
                     if (card == null)
                       const DsLoadingIndicator(
                         semanticsLabel: 'Loading card details',
-                        size: 16,
+                        size: DsIconSizeStep.sm,
                       )
                     else
                       Text(
