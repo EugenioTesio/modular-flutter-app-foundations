@@ -21,7 +21,7 @@ void main() {
       final json = forestJson;
 
       // When
-      final result = DsBrandParser.parseJson(json);
+      final result = const DsW3cBrandParser().parseJson(json);
 
       // Then
       expect(result, isA<DsBrandParseSuccess>());
@@ -50,7 +50,7 @@ void main() {
       (map['spacing']! as Map<String, Object?>).remove('md');
 
       // When
-      final result = DsBrandParser.parseMap(map);
+      final result = const DsW3cBrandParser().parseMap(map);
 
       // Then
       expect(result, isA<DsBrandParseFailure>());
@@ -177,7 +177,7 @@ abstract final class _ForestBrand {
 
   /// Parses [json] and returns its brand, failing the test when it doesn't
   /// parse.
-  static DsBrand parse(String json) => switch (DsBrandParser.parseJson(json)) {
+  static DsBrand parse(String json) => switch (const DsW3cBrandParser().parseJson(json)) {
     DsBrandParseSuccess(:final brand) => brand,
     DsBrandParseFailure(:final exceptions) => fail(exceptions.join('\n')),
   };

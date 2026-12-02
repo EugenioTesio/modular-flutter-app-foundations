@@ -8,6 +8,59 @@ Each entry has the same sections, even when one is empty, and states the
 versions of the two packages it delivers. Adopting a breaking change in either
 of them makes the Foundations release breaking too.
 
+## 0.3.0
+
+**Breaking.** Delivers design_system 0.3.0 (breaking: see its Migration
+notes).
+
+**Delivers**
+
+- `design_system` **0.3.0**, brand parsers as a contract, pinned by the git
+  tag `v0.3.0` of
+  [`modular-flutter-app-design-system`](https://github.com/EugenioTesio/modular-flutter-app-design-system).
+  It is a breaking release: its
+  [changelog](https://github.com/EugenioTesio/modular-flutter-app-design-system/blob/v0.3.0/CHANGELOG.md)
+  lists what changed, and its **Migration** section shows the before and
+  after code for each change.
+- `switchable_state` **0.1.0**, pinned exactly, unchanged.
+
+Both are re-exported unchanged from `package:foundations/foundations.dart`.
+
+### Added
+
+- Through the design system: `DsW3cBrandParser`, which reads W3C Design
+  Tokens brand files, and `DsBrandParser` as a contract that other
+  brand-file formats extend.
+
+### Changed
+
+- The library documentation names `DsW3cBrandParser` as the brand-file
+  parser.
+- `example/test/multi_brand_test.dart` parses the Forest brand with
+  `const DsW3cBrandParser()`.
+
+### Deprecated
+
+None.
+
+### Removed
+
+None in Foundations itself. The design system removes `DsBrand.standard`,
+and the static `parseJson`, `parseMap`, and `supportedSchemaVersions` of
+`DsBrandParser`.
+
+### Breaking
+
+- Every removal above reaches micro apps through
+  `package:foundations/foundations.dart`. Follow the design system's
+  Migration notes:
+  - `DsBrandParser.parseJson(json)` becomes
+    `const DsW3cBrandParser().parseJson(json)`, and the same for
+    `parseMap`.
+  - `DsBrandParser.supportedSchemaVersions` becomes
+    `DsW3cBrandParser.supportedSchemaVersions`.
+  - `DsBrand.standard` becomes `DsBrand.whiteLabel`.
+
 ## 0.2.0
 
 **Breaking.** Delivers design_system 0.2.0 (breaking: see its Migration
