@@ -61,11 +61,11 @@ packages:
     dependency: transitive
     description:
       path: "."
-      ref: "v0.3.0"
-      resolved-ref: b3f05c3ca02a0a6f0f2d2a545c21d08f1e156fc1
+      ref: "v0.4.0"
+      resolved-ref: "9ed73455518a318f621a55b4a2cb3a0f8cbe01e0"
       url: "https://github.com/EugenioTesio/modular-flutter-app-design-system.git"
     source: git
-    version: "0.3.0"
+    version: "0.4.0"
   fake_async:
     dependency: transitive
     description:
@@ -124,7 +124,7 @@ packages:
       path: ".."
       relative: true
     source: path
-    version: "0.3.0"
+    version: "0.4.0"
   go_router:
     dependency: "direct main"
     description:

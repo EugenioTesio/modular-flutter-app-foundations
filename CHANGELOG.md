@@ -8,6 +8,68 @@ Each entry has the same sections, even when one is empty, and states the
 versions of the two packages it delivers. Adopting a breaking change in either
 of them makes the Foundations release breaking too.
 
+## 0.4.0
+
+**Breaking.** Delivers design_system 0.4.0 (breaking: see its Migration
+notes).
+
+**Delivers**
+
+- `design_system` **0.4.0**, clearer names, shared component styles, and
+  token steps in component APIs, pinned by the git tag `v0.4.0` of
+  [`modular-flutter-app-design-system`](https://github.com/EugenioTesio/modular-flutter-app-design-system).
+  It is a breaking release: its
+  [changelog](https://github.com/EugenioTesio/modular-flutter-app-design-system/blob/v0.4.0/CHANGELOG.md)
+  lists what changed, and its **Migration** section shows the before and
+  after code for each change. Brand files are unchanged (schema version 1).
+- `switchable_state` **0.1.0**, pinned exactly, unchanged.
+
+Both are re-exported unchanged from `package:foundations/foundations.dart`.
+
+### Added
+
+- Through the design system: `DsColors.fromBrand`, `DsTokens.fromBrand`,
+  and `DsTheme.fromBrand`; `DsColors[role]`; `DsSpacing.onlyDirectional`;
+  `copyWith` on `DsBrand` and its parts; a `DsButton` as the `action` of
+  `DsInlineMessage` and `DsEmptyState`; and new `DsTextField` parameters
+  (`focusNode`, `autofillHints`, `inputFormatters`, `maxLength`,
+  `textCapitalization`, `autocorrect`, `enableSuggestions`).
+
+### Changed
+
+- The example uses `DsFeedbackTone` in place of `DsMessageTone`, and gives
+  `DsLoadingIndicator` an icon-size step (`DsIconSizeStep.sm`) in place of a
+  number.
+
+### Deprecated
+
+None in Foundations itself. The design system deprecates, for removal in
+0.5.0: `DsMessageTone` (use `DsFeedbackTone`), `DsStatusScale` (use
+`DsFeedbackScale`), `DsOpacities` (use `DsStateOpacities`),
+`DsTokens.resolve` and `DsTheme.forBrightness` (use `fromBrand`),
+`DsColors.role` (use `DsColors[role]`), `DsTextField.hint` (use
+`hintText`), and `actionLabel` and `onAction` on `DsInlineMessage` and
+`DsEmptyState` (use `action`).
+
+### Removed
+
+None.
+
+### Breaking
+
+- These changes reach micro apps through
+  `package:foundations/foundations.dart`. Follow the design system's
+  Migration notes:
+  - `DsCard.padding` takes a `DsSpacingStep` (default `md`) in place of
+    `EdgeInsetsGeometry`.
+  - `DsLoadingIndicator.size` takes a `DsIconSizeStep` (default `md`) in
+    place of a number.
+  - The lint `ds_avoid_literal_spacing` no longer reports corner radii; the
+    new `ds_avoid_literal_radius` does. Rename it in any `diagnostics:`
+    setting that names it for radii.
+  - The contrast gate checks more pairs, so a custom brand that passed
+    0.3.0 can now get a debug warning.
+
 ## 0.3.0
 
 **Breaking.** Delivers design_system 0.3.0 (breaking: see its Migration
