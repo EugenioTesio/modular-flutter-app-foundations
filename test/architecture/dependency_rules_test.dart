@@ -45,12 +45,12 @@ void main() {
     });
 
     test('When the switchable_state constraint is read, '
-        'Then it is pinned to exactly 0.1.0', () {
+        'Then it is pinned to exactly 0.2.0', () {
       // When
       final constraint = dependencies['switchable_state'];
 
       // Then
-      expect(constraint, '0.1.0');
+      expect(constraint, '0.2.0');
     });
 
     test('When its runtime dependencies are read, '

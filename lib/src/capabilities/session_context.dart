@@ -165,7 +165,9 @@ final class Unauthenticated extends SessionState {
 /// This is **not** writable by micro apps: only Core changes the session.
 ///
 /// Built-in: Core implements it from the application's authentication and
-/// gives the same instance to every micro app through its context.
+/// gives the same instance to every micro app through its context. Tokens
+/// flow only from the session source to Core, and from Core to the backend,
+/// so no state read here ever holds one.
 ///
 /// Usage from a micro app:
 /// ```dart

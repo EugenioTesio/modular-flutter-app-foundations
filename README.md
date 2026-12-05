@@ -12,13 +12,14 @@ test can replace any contract with a hand-written fake.
 
 Foundations also delivers two first-party packages, re-exported unchanged:
 
-- `design_system`: tokens, themes, and accessible components, from its own
-  repository,
+- `design_system` **0.4.0**: tokens, themes, and accessible components, from
+  its own repository,
   [`modular-flutter-app-design-system`](https://github.com/EugenioTesio/modular-flutter-app-design-system).
-- `switchable_state`: the state-management contract. The host chooses the
-  adapter.
+- `switchable_state` **0.2.0**: the state-management contract. The host
+  chooses the adapter, which must be a 0.2 adapter.
 
-`CHANGELOG.md` states which version of each package a release delivers.
+These are the versions that Foundations 0.5.0 delivers. `CHANGELOG.md` states
+which version of each package every release delivers.
 
 ## Entry points
 
@@ -38,7 +39,7 @@ dependencies:
   foundations:
     git:
       url: https://github.com/EugenioTesio/modular-flutter-app-foundations.git
-      ref: v0.1.0
+      ref: v0.5.0
 ```
 
 Do not add `design_system` or `switchable_state` yourself. Pub resolves them
@@ -274,6 +275,96 @@ every culprit.
 
 A micro app whose `initialize` fails is logged and reported, and the error is
 rethrown.
+
+## Own the session
+
+One micro app owns the login flow, such as `auth_microapp`. It implements
+`SessionSource`, and the host passes that source to Core's bootstrap. No
+other micro app receives it: they read the session through `SessionContext`,
+which never holds a token, and `SessionSource` is not part of
+`MicroAppContext`.
+
+Tokens flow only from the session source to Core, and from Core to the
+backend. Core attaches a `SessionKeeper` to the source at startup. The source
+grants a session through it after sign-in, ends it on sign-out, and gets a
+fresh client for every token call:
+
+```dart
+final class AuthSessionSource implements SessionSource {
+  SessionKeeper? _keeper;
+
+  @override
+  String get microAppId => 'auth';
+
+  @override
+  String get signInPath => '/auth/sign-in'; // requiresAuthentication: false
+
+  @override
+  void attach(SessionKeeper keeper) => _keeper = keeper;
+
+  Future<void> signIn(String username, String password) async {
+    final client = _keeper!.freshClient(baseUrl: identityProvider);
+    final result = await client.post(
+      '/oauth/token',
+      body: {'username': username, 'password': password},
+    );
+    if (result case Ok(:final value)) {
+      final body = value.body! as Map<String, Object?>;
+      final receivedAt = DateTime.now();
+      await _keeper!.grant(
+        SessionGrant(
+          identity: UserIdentity(userId: body['sub']! as String),
+          tokens: SessionTokens(
+            accessToken: body['access_token']! as String,
+            refreshToken: body['refresh_token']! as String,
+            accessTokenExpiresAt: receivedAt.add(
+              Duration(seconds: body['expires_in']! as int),
+            ),
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> signOut() async {
+    final tokens = await _keeper!.signOut();
+    if (tokens != null) {
+      await _keeper!
+          .freshClient(baseUrl: identityProvider)
+          .post('/oauth/revoke', body: {'token': tokens.refreshToken});
+    }
+  }
+
+  @override
+  Future<Result<SessionTokens, SessionRefreshException>> refresh(
+    SessionTokens tokens,
+  ) async {/* a fresh client, then Ok, or Err with a rejected or failed refresh */}
+
+  @override
+  void onSessionEnded(SessionEndReason reason) {/* why Core ended it */}
+}
+```
+
+Follow three rules:
+
+- **Compute each expiry at receipt.** An expiry is the time the token
+  arrived plus its lifetime (`expires_in`), on the device's clock. Never read
+  it from the JWT's `exp` claim, which uses the server's clock. Leave it
+  `null` when the backend gives no lifetime.
+- **Send every token call through `keeper.freshClient(...)`, one client per
+  call.** That includes sign-in, refresh, and sign-out. Never use the micro
+  app context's `apiClient` for them: it attaches the session's token and
+  refreshes on HTTP 401.
+- **Use an opaque, stable `UserIdentity.userId`**, never an email address or
+  a phone number. Core sets it as the crash reporter's pseudonymous user
+  identifier.
+
+`refresh` returns `SessionRefreshRejectedException` when the refresh token is
+no longer valid, which ends the session, or `SessionRefreshFailedException`
+with the failure for anything else, which keeps it. When Core ends a session
+itself, it calls `onSessionEnded` with a `SessionEndReason`. A test can
+implement `SessionKeeper` with a fake, so the auth micro app is tested
+without Core.
 
 ## Inclusion rules
 
