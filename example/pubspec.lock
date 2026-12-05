@@ -124,7 +124,7 @@ packages:
       path: ".."
       relative: true
     source: path
-    version: "0.4.0"
+    version: "0.5.0"
   go_router:
     dependency: "direct main"
     description:
@@ -286,18 +286,18 @@ packages:
     dependency: transitive
     description:
       name: switchable_state
-      sha256: "0643247a2b405b4ea4ef706eeafa069dcf1fd5758aaf0513c59b53924d6df440"
+      sha256: "43237998b1eb0e98521e832d2a7568b56cca1629dbd83adcdcd80e18fe404d24"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0"
+    version: "0.2.0"
   switchable_state_riverpod:
     dependency: "direct main"
     description:
       name: switchable_state_riverpod
-      sha256: "67a358238ebdd7d2de878a5510e5cfbd49d2a0ab313176da889ce7d32af20e8e"
+      sha256: a6ad106d8eee62a57bb4245ca44a9713b0e9a0701f703a90c91bae33c2e45998
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0"
+    version: "0.2.0"
   term_glyph:
     dependency: transitive
     description:

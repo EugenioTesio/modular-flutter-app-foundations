@@ -8,6 +8,67 @@ Each entry has the same sections, even when one is empty, and states the
 versions of the two packages it delivers. Adopting a breaking change in either
 of them makes the Foundations release breaking too.
 
+## 0.5.0
+
+**Breaking.** Delivers switchable_state 0.2.0 (breaking for adapter authors:
+see Breaking below). Adds the session source contract.
+
+**Delivers**
+
+- `design_system` **0.4.0**, pinned by the git tag `v0.4.0` of
+  [`modular-flutter-app-design-system`](https://github.com/EugenioTesio/modular-flutter-app-design-system),
+  unchanged.
+- `switchable_state` **0.2.0**, pinned exactly. Its changelog lists what
+  changed: `StateStore` gains `isClosed` and `listen`, type parameters may be
+  nullable, `replace` ignores a snapshot equal to the current one, and it
+  adds `StateListener`, `asListenable()`, `StateObserver`, `StateFamily`,
+  `StateRegistry.reset`, `StateScope.maybeOf`, and `StateScope.inherit`.
+
+Both are re-exported unchanged from `package:foundations/foundations.dart`.
+
+### Added
+
+- The session source contract, for the one micro app that owns the login
+  flow, such as `auth_microapp`. It implements `SessionSource`, which the
+  host passes to Core's bootstrap, and grants sessions through the
+  `SessionKeeper` that Core attaches. New types: `SessionSource`,
+  `SessionKeeper`, `SessionGrant`, `SessionTokens`, `SessionEndReason`, and
+  the sealed `SessionRefreshException` with
+  `SessionRefreshRejectedException` and `SessionRefreshFailedException`.
+  The README's "Own the session" section gives the rules.
+- The documentation of `SessionContext` and `ApiClient` states that tokens
+  flow only from the session source to Core, and from Core to the backend.
+
+### Changed
+
+- `switchable_state` moves from 0.1.0 to 0.2.0. The development adapters and
+  the example's adapter move to `^0.2.0`.
+
+No existing Foundations declaration changes. Micro apps that don't own the
+session change no code.
+
+### Deprecated
+
+None.
+
+### Removed
+
+None.
+
+### Breaking
+
+- These changes reach hosts and adapter authors through
+  `package:foundations/foundations.dart`. Follow switchable_state's
+  migration notes:
+  - Hosts move to 0.2 adapters, such as `switchable_state_riverpod` or
+    `switchable_state_bloc` `^0.2.0`. A 0.1 adapter no longer resolves.
+  - A custom adapter implements `isClosed` and `listen` on its stores, and
+    passes the `switchable_state_test` 0.2.0 suite.
+  - Writing a snapshot equal to the current one no longer notifies watchers,
+    the first write included. A micro app that relied on that rebuild must
+    write a different snapshot.
+- Micro apps keep compiling: the changes widen types and add members.
+
 ## 0.4.0
 
 **Breaking.** Delivers design_system 0.4.0 (breaking: see its Migration
