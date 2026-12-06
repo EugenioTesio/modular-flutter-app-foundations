@@ -1,5 +1,4 @@
 /// @docImport '../capabilities/session_context.dart';
-/// @docImport 'app_session_broadcast.dart';
 /// @docImport 'app_session_owner.dart';
 library;
 
@@ -8,22 +7,20 @@ import 'package:flutter/foundation.dart';
 import 'app_session.dart';
 import 'app_session_end_reason.dart';
 
-/// Event that announces a change to the user's session: started, refreshed,
-/// or ended.
+/// Event that announces a sign-in or a sign-out.
 ///
 /// Use this in the micro app that owns the login flow, to announce a
 /// sign-in with [AppSessionStarted] and a sign-out with [AppSessionEnded] on
 /// [AppSessionOwner.sessionEvents]. It is `sealed`, so a `switch` over it is
 /// checked for exhaustiveness.
 ///
-/// This is **not** for other micro apps: [AppSessionStarted] and
-/// [AppSessionRefreshed] carry tokens. Other micro apps see the change as a
-/// [SessionState] on [SessionContext.changes].
+/// This is **not** for other micro apps: [AppSessionStarted] carries tokens.
+/// Other micro apps see the change as a [SessionState] on
+/// [SessionContext.changes].
 ///
-/// Built-in: the App Shell carries these events on its
-/// [AppSessionBroadcast]. Core applies each one, broadcasts
-/// [AppSessionRefreshed] after every refresh, and broadcasts
-/// [AppSessionEnded] when it ends the session itself.
+/// Built-in: Core listens to [AppSessionOwner.sessionEvents], applies each
+/// event, and publishes the signed-in or signed-out state to every micro app
+/// through [SessionContext].
 ///
 /// Usage from a session owner:
 /// ```dart
@@ -63,35 +60,12 @@ final class AppSessionStarted extends AppSessionEvent {
   String toString() => 'AppSessionStarted($session)';
 }
 
-/// Event that announces the tokens of a refresh.
-///
-/// Built-in: only Core broadcasts it, after [AppSessionOwner.refresh]
-/// returns new tokens. The owner never emits it.
-final class AppSessionRefreshed extends AppSessionEvent {
-  /// Creates a session-refreshed event.
-  ///
-  /// Parameters:
-  /// * [session] - The session with the refreshed tokens.
-  const AppSessionRefreshed(this.session);
-
-  /// Session with the refreshed tokens.
-  final AppSession session;
-
-  @override
-  bool operator ==(Object other) =>
-      other is AppSessionRefreshed && other.session == session;
-
-  @override
-  int get hashCode => Object.hash(AppSessionRefreshed, session);
-
-  @override
-  String toString() => 'AppSessionRefreshed($session)';
-}
-
 /// Event that announces the end of the session, and why.
 ///
-/// Built-in: the owner emits it with [AppSessionEndReason.signedOut]. Core
-/// broadcasts it with the other reasons when it ends the session itself.
+/// Rules:
+/// * The owner emits it with [AppSessionEndReason.signedOut] after each
+///   sign-out. The other reasons reach the owner through
+///   [AppSessionOwner.onSessionEnded], when Core ends the session itself.
 final class AppSessionEnded extends AppSessionEvent {
   /// Creates a session-ended event.
   ///

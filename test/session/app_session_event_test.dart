@@ -1,4 +1,4 @@
-// Feature: The session events that the owner announces and Core broadcasts
+// Feature: The session events that the owner announces and Core applies
 // (FR-054, FR-058, FR-082).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foundations/foundations.dart';
@@ -8,8 +8,6 @@ abstract final class SessionEventExplainer {
   /// Returns a short explanation of [event].
   static String explain(AppSessionEvent event) => switch (event) {
     AppSessionStarted(:final session) => 'started ${session.identity.userId}',
-    AppSessionRefreshed(:final session) =>
-      'refreshed ${session.identity.userId}',
     AppSessionEnded(:final reason) => 'ended ${reason.name}',
   };
 }
@@ -24,7 +22,6 @@ void main() {
   group('Given one event of each type', () {
     const events = <AppSessionEvent>[
       AppSessionStarted(session),
-      AppSessionRefreshed(session),
       AppSessionEnded(AppSessionEndReason.signedOut),
     ];
 
@@ -34,7 +31,7 @@ void main() {
       final explanations = events.map(SessionEventExplainer.explain).toList();
 
       // Then
-      expect(explanations, ['started u1', 'refreshed u1', 'ended signedOut']);
+      expect(explanations, ['started u1', 'ended signedOut']);
     });
 
     test('When they are printed, Then no token appears', () {
@@ -57,7 +54,8 @@ void main() {
       // When
       final equalities = (
         started == const AppSessionStarted(session),
-        started == const AppSessionRefreshed(session),
+        started ==
+            AppSessionStarted(session.copyWith(accessToken: 'other-access')),
         ended == const AppSessionEnded(AppSessionEndReason.refreshRejected),
         ended == const AppSessionEnded(AppSessionEndReason.signedOut),
       );

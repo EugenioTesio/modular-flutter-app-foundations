@@ -31,18 +31,17 @@ Both are re-exported unchanged from `package:foundations/foundations.dart`.
 - The session contract. The one micro app that owns the login flow, such as
   `auth_microapp`, implements `AppSessionOwner`: it announces each sign-in
   and sign-out as an `AppSessionEvent` on a stream it creates in its
-  constructor, and refreshes the session when Core asks. The App Shell
-  implements the abstract `AppSessionBroadcast` and pipes the owner's events
-  into it for Core. New types: `AppSession`, `AppSessionEvent` (sealed, with
-  `AppSessionStarted`, `AppSessionRefreshed`, and `AppSessionEnded`),
-  `AppSessionEndReason`, `AppSessionOwner`, `FreshApiClientFactory`,
-  `AppSessionBroadcast`, and the sealed `AppSessionRefreshException` with
+  constructor, and refreshes the session when Core asks. The host passes it
+  to Core's bootstrap, and Core publishes the session to every other micro
+  app through `SessionContext`. New types: `AppSession`, `AppSessionEvent`
+  (sealed, with `AppSessionStarted` and `AppSessionEnded`),
+  `AppSessionEndReason`, `AppSessionOwner`, `FreshApiClientFactory`, and the
+  sealed `AppSessionRefreshException` with
   `AppSessionRefreshRejectedException` and
   `AppSessionRefreshFailedException`. The README's "Own the session" section
   gives the rules.
 - The documentation of `SessionContext` and `ApiClient` states that tokens
-  flow only from the session owner, through the App Shell's session
-  broadcast, to Core, and from Core to the backend.
+  flow only from the session owner to Core, and from Core to the backend.
 
 ### Changed
 

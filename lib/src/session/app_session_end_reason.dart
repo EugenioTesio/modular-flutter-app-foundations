@@ -15,8 +15,8 @@ library;
 /// state became `Unauthenticated`.
 ///
 /// Built-in: Core ends the session itself with [refreshRejected] or
-/// [refreshTokenExpired], broadcasts the end, and then calls
-/// [AppSessionOwner.onSessionEnded].
+/// [refreshTokenExpired], publishes the signed-out state to every micro app,
+/// and then calls [AppSessionOwner.onSessionEnded].
 ///
 /// Usage from a session owner:
 /// ```dart

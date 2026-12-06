@@ -285,22 +285,15 @@ constructor: an `AppSessionStarted` with the new `AppSession` after each
 sign-in, and an `AppSessionEnded` with `AppSessionEndReason.signedOut` after
 each sign-out.
 
-The App Shell implements `AppSessionBroadcast` and pipes the owner's events
-into it. It then passes both the owner and the broadcast to Core's bootstrap:
+The host includes the auth micro app among its micro apps and passes it to
+Core's bootstrap as the session owner. Core listens to its events.
 
-```dart
-final sessions = ShellSessionBroadcast(); // extends AppSessionBroadcast
-final auth = AuthMicroApp();
-auth.sessionEvents.listen(sessions.broadcast);
-```
-
-Tokens flow only from the session owner, through the App Shell's session
-broadcast, to Core, and from Core to the backend. Core keeps the session,
-attaches the access token to every backend call, broadcasts an
-`AppSessionRefreshed` after each refresh, and gives every micro app the
-signed-in state and the user's identity through `SessionContext`. Neither the
-broadcast nor the owner is part of `MicroAppContext`, so no other micro app
-ever sees a token, signs in, or signs out.
+Tokens flow only from the session owner to Core, and from Core to the
+backend. Core keeps the session, attaches the access token to every backend
+call, and gives every micro app the signed-in state and the user's identity
+through `SessionContext`, whose `changes` stream reports every sign-in,
+sign-out, and expiry. The owner is not part of `MicroAppContext`, so no other
+micro app ever sees a token, signs in, or signs out.
 
 ```dart
 final class AuthMicroApp implements MicroApp, AppSessionOwner {
@@ -371,8 +364,8 @@ Follow these rules:
 
 - **Announce, don't refresh on your own.** Emit `AppSessionStarted` after
   every sign-in, even while a session is held, and `AppSessionEnded` with
-  `signedOut` after every sign-out. Never emit `AppSessionRefreshed`: Core
-  asks for a refresh through `refresh` and broadcasts the result.
+  `signedOut` after every sign-out. Core asks for a refresh through
+  `refresh` and keeps the session it returns.
 - **Compute each expiry at receipt.** An expiry is the time the token
   arrived plus its lifetime (`expires_in`), on the device's clock. Never read
   it from the JWT's `exp` claim, which uses the server's clock. Leave it
@@ -388,10 +381,10 @@ Follow these rules:
 `refresh` returns `AppSessionRefreshRejectedException` when the refresh token
 is no longer valid, which ends the session, or
 `AppSessionRefreshFailedException` with the failure for anything else, which
-keeps it. When Core ends a session itself, it broadcasts an `AppSessionEnded`
+keeps it. When Core ends a session itself, it publishes the signed-out state
 and calls `onSessionEnded` with the `AppSessionEndReason`. A test can pass a
-fake fresh-client factory and an in-memory broadcast, so the auth micro app is
-tested without Core.
+fake fresh-client factory and listen to `sessionEvents`, so the auth micro app
+is tested without Core.
 
 ## Inclusion rules
 

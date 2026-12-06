@@ -1,6 +1,5 @@
 /// @docImport '../common/result.dart';
 /// @docImport '../session/app_session_end_reason.dart';
-/// @docImport '../session/app_session_event.dart';
 /// @docImport '../session/app_session_owner.dart';
 library;
 
@@ -32,10 +31,10 @@ sealed class AppSessionRefreshException implements Exception {
 /// Use this when the backend refuses the refresh token, for example with
 /// HTTP 400 `invalid_grant` or HTTP 401.
 ///
-/// Built-in: Core ends the session, broadcasts an [AppSessionEnded] with
-/// [AppSessionEndReason.refreshRejected], and notifies every micro app once.
-/// Calls waiting for the refresh return [ApiExceptionType.unauthorized].
-/// Core then calls [AppSessionOwner.onSessionEnded].
+/// Built-in: Core ends the session and notifies every micro app once. Calls
+/// waiting for the refresh return [ApiExceptionType.unauthorized]. Core then
+/// calls [AppSessionOwner.onSessionEnded] with
+/// [AppSessionEndReason.refreshRejected].
 ///
 /// Usage from a session owner:
 /// ```dart

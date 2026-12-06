@@ -2,7 +2,6 @@
 /// @docImport '../micro_app/micro_app.dart';
 /// @docImport '../micro_app/micro_app_context.dart';
 /// @docImport '../routing/micro_app_route.dart';
-/// @docImport 'app_session_broadcast.dart';
 library;
 
 import '../capabilities/api_client.dart';
@@ -53,20 +52,21 @@ typedef FreshApiClientFactory = ApiClient Function({Uri? baseUrl});
 /// receive it: they read the session through [SessionContext], which never
 /// holds a token.
 ///
-/// Built-in: the App Shell constructs the owner and pipes [sessionEvents]
-/// into its [AppSessionBroadcast], which Core reads. Core attaches a fresh
-/// client factory at startup, asks for a refresh when the access token
-/// expires, and reports when it ends the session itself. Tokens flow only
-/// from the session owner, through the App Shell's session broadcast, to
-/// Core, and from Core to the backend.
+/// Built-in: the host constructs the owner, includes it among its micro
+/// apps, and passes it to Core's bootstrap. Core listens to [sessionEvents],
+/// publishes the signed-in or signed-out state to every micro app through
+/// [SessionContext], attaches a fresh client factory at startup, asks for a
+/// refresh when the access token expires, and reports when it ends the
+/// session itself. Tokens flow only from the session owner to Core, and from
+/// Core to the backend.
 ///
 /// Rules:
 /// * Emit [AppSessionStarted] after each sign-in, even when a session is
 ///   already held, and [AppSessionEnded] with
-///   [AppSessionEndReason.signedOut] after each sign-out. Never emit
-///   [AppSessionRefreshed]: Core broadcasts it after [refresh].
-/// * Create [sessionEvents] as a broadcast stream in the constructor, so the
-///   App Shell can listen before Core starts.
+///   [AppSessionEndReason.signedOut] after each sign-out. A refresh is
+///   answered through [refresh], never as an event.
+/// * Create [sessionEvents] as a broadcast stream in the constructor, so
+///   Core can listen to it at startup.
 /// * Send every token call through its own client from the factory given to
 ///   [attach], one client per call, never through
 ///   [MicroAppContext.apiClient].
@@ -152,8 +152,7 @@ abstract interface class AppSessionOwner {
   /// failure of type [ApiExceptionType.unknown] and reports it.
   ///
   /// Core runs one refresh at a time, never before this owner's micro app
-  /// has initialized, broadcasts [AppSessionRefreshed] with an [Ok], and
-  /// discards the result when the session changed while the refresh was
+  /// has initialized, keeps the session of an [Ok], and discards the result when the session changed while the refresh was
   /// under way.
   Future<Result<AppSession, AppSessionRefreshException>> refresh(
     AppSession session,
@@ -166,8 +165,7 @@ abstract interface class AppSessionOwner {
   ///   [AppSessionEndReason.refreshRejected] or
   ///   [AppSessionEndReason.refreshTokenExpired].
   ///
-  /// Core calls it after broadcasting the [AppSessionEnded] and after every
-  /// micro app has seen the signed-out state. It isn't called for a
+  /// Core calls it after every micro app has seen the signed-out state. It isn't called for a
   /// sign-out that this owner announced.
   void onSessionEnded(AppSessionEndReason reason);
 }

@@ -1,9 +1,8 @@
-// Feature: The session owner and the session broadcast, as the auth micro app
-// and the App Shell implement them (FR-003, FR-054, FR-082, FR-083, FR-086).
+// Feature: The session owner, as the auth micro app implements it (FR-003,
+// FR-054, FR-082, FR-083, FR-086).
 //
-// The sample owner and the in-memory broadcast below use Foundations alone,
-// which shows that neither the auth micro app nor the App Shell's broadcast
-// needs Core.
+// The sample owner below uses Foundations alone, which shows that the auth
+// micro app needs no Core.
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -119,21 +118,6 @@ final class SampleAuthSessionOwner implements AppSessionOwner {
   }
 }
 
-/// Session broadcast as an App Shell implements it, in memory.
-final class InMemoryAppSessionBroadcast extends AppSessionBroadcast {
-  final StreamController<AppSessionEvent> _controller =
-      StreamController.broadcast(sync: true);
-
-  @override
-  Stream<AppSessionEvent> get events => _controller.stream;
-
-  @override
-  void broadcast(AppSessionEvent event) => _controller.add(event);
-
-  @override
-  Future<void> close() => _controller.close();
-}
-
 /// Factory that records every fresh client it hands out.
 final class RecordingFreshClients {
   /// Creates a factory whose clients answer with [respond].
@@ -180,23 +164,19 @@ abstract final class SampleTokenEndpoint {
 void main() {
   late SampleAuthSessionOwner owner;
   late RecordingFreshClients fresh;
-  late InMemoryAppSessionBroadcast broadcast;
-  late List<AppSessionEvent> broadcastEvents;
-  late StreamSubscription<AppSessionEvent> pipe;
+  late List<AppSessionEvent> announced;
+  late StreamSubscription<AppSessionEvent> listener;
 
   setUp(() {
     owner = SampleAuthSessionOwner();
     fresh = RecordingFreshClients(respond: SampleTokenEndpoint.answer);
-    broadcast = InMemoryAppSessionBroadcast();
-    broadcastEvents = [];
-    broadcast.events.listen(broadcastEvents.add);
-    // The App Shell pipes the owner's events into its broadcast.
-    pipe = owner.sessionEvents.listen(broadcast.broadcast);
+    announced = [];
+    // Core listens to the owner's events, as this listener does.
+    listener = owner.sessionEvents.listen(announced.add);
   });
 
   tearDown(() async {
-    await pipe.cancel();
-    await broadcast.close();
+    await listener.cancel();
   });
 
   group('Given a sample session owner', () {
@@ -220,18 +200,18 @@ void main() {
     });
   });
 
-  group('Given an attached owner whose events the App Shell broadcasts', () {
+  group('Given an attached owner whose events Core listens to', () {
     setUp(() => owner.attach(fresh.create, null));
 
     test('When a user signs in, '
-        'Then the broadcast carries the session, with the expiry computed '
+        'Then it announces the session, with the expiry computed '
         'from the lifetime at receipt', () async {
       // When
       await owner.signIn('u1');
       await pumpEventQueue();
 
       // Then
-      final started = broadcastEvents.single as AppSessionStarted;
+      final started = announced.single as AppSessionStarted;
       expect(started.session.identity, const UserIdentity(userId: 'u1'));
       expect(started.session.accessToken, 'access-u1');
       expect(
@@ -241,7 +221,7 @@ void main() {
     });
 
     test('When a second user signs in while a session is held, '
-        'Then a second start is broadcast with no end in between', () async {
+        'Then a second start is announced with no end in between', () async {
       // Given
       await owner.signIn('u1');
 
@@ -250,14 +230,11 @@ void main() {
       await pumpEventQueue();
 
       // Then
-      expect(broadcastEvents.map(SessionEventNames.of), [
-        'started u1',
-        'started u2',
-      ]);
+      expect(announced.map(SessionEventNames.of), ['started u1', 'started u2']);
     });
 
     test('When the user signs out, '
-        'Then the end is broadcast and the owner revokes its own refresh '
+        'Then the end is announced and the owner revokes its own refresh '
         'token', () async {
       // Given
       await owner.signIn('u1');
@@ -268,7 +245,7 @@ void main() {
 
       // Then
       expect(
-        broadcastEvents.last,
+        announced.last,
         const AppSessionEnded(AppSessionEndReason.signedOut),
       );
       expect(owner.revoked, ['refresh-1']);
@@ -276,13 +253,13 @@ void main() {
     });
 
     test('When the user signs out with no session held, '
-        'Then nothing is broadcast or revoked', () async {
+        'Then nothing is announced or revoked', () async {
       // When
       await owner.signOut();
       await pumpEventQueue();
 
       // Then
-      expect(broadcastEvents, isEmpty);
+      expect(announced, isEmpty);
       expect(owner.revoked, isEmpty);
     });
 
@@ -314,7 +291,7 @@ void main() {
 
     test('When a refresh succeeds, '
         'Then it returns the session with the new access token, keeps the '
-        'refresh token, and broadcasts nothing itself', () async {
+        'refresh token, and announces nothing', () async {
       // Given
       const current = AppSession(
         identity: UserIdentity(userId: 'u1'),
@@ -333,7 +310,7 @@ void main() {
           current.copyWith(accessToken: 'access-2'),
         ),
       );
-      expect(broadcastEvents, isEmpty);
+      expect(announced, isEmpty);
     });
 
     test('When Core reports that it ended the session, '
@@ -400,43 +377,13 @@ void main() {
       );
     });
   });
-
-  group('Given a broadcast that Core also writes to', () {
-    test('When Core broadcasts a refresh and an end, '
-        'Then every listener receives the events in order', () async {
-      // Given
-      const session = AppSession(
-        identity: UserIdentity(userId: 'u1'),
-        accessToken: 'a2',
-        refreshToken: 'r1',
-      );
-      final secondListener = <AppSessionEvent>[];
-      broadcast.events.listen(secondListener.add);
-
-      // When
-      broadcast
-        ..broadcast(const AppSessionRefreshed(session))
-        ..broadcast(const AppSessionEnded(AppSessionEndReason.refreshRejected));
-      await pumpEventQueue();
-
-      // Then
-      const expected = [
-        AppSessionRefreshed(session),
-        AppSessionEnded(AppSessionEndReason.refreshRejected),
-      ];
-      expect(broadcastEvents, expected);
-      expect(secondListener, expected);
-    });
-  });
 }
 
 /// Short names of session events, for order checks.
 abstract final class SessionEventNames {
-  /// Returns `started <userId>`, `refreshed <userId>`, or `ended <reason>`.
+  /// Returns `started <userId>` or `ended <reason>`.
   static String of(AppSessionEvent event) => switch (event) {
     AppSessionStarted(:final session) => 'started ${session.identity.userId}',
-    AppSessionRefreshed(:final session) =>
-      'refreshed ${session.identity.userId}',
     AppSessionEnded(:final reason) => 'ended ${reason.name}',
   };
 }

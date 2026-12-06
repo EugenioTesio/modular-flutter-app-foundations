@@ -1,7 +1,6 @@
 /// @docImport '../capabilities/api_client.dart';
 /// @docImport '../capabilities/crash_reporter.dart';
 /// @docImport '../capabilities/session_context.dart';
-/// @docImport 'app_session_broadcast.dart';
 /// @docImport 'app_session_end_reason.dart';
 /// @docImport 'app_session_event.dart';
 /// @docImport 'app_session_owner.dart';

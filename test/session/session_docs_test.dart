@@ -1,6 +1,6 @@
 // Feature: The token rule is stated where micro app developers read it
-// (FR-083, FR-058). Tokens flow only from the session owner, through the App
-// Shell's session broadcast, to Core, and from Core to the backend.
+// (FR-083, FR-058). Tokens flow only from the session owner to Core, and
+// from Core to the backend.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -25,7 +25,6 @@ void main() {
       'lib/src/capabilities/session_context.dart',
       'lib/src/capabilities/api_client.dart',
       'lib/src/session/app_session_owner.dart',
-      'lib/src/session/app_session_broadcast.dart',
     ];
 
     for (final path in files) {
@@ -35,9 +34,8 @@ void main() {
 
         // When
         final statesRule = prose.contains(
-          'okens flow only from the session owner, through the App '
-          "Shell's session broadcast, to Core, and from Core to the "
-          'backend',
+          'okens flow only from the session owner to Core, and from Core '
+          'to the backend',
         );
 
         // Then

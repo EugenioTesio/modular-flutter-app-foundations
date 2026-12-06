@@ -20,11 +20,11 @@
 /// * **The session contract**, for the one micro app that owns the login
 ///   flow: it implements [AppSessionOwner], announces sign-ins and sign-outs
 ///   as [AppSessionEvent]s that carry an [AppSession], and refreshes the
-///   session when Core asks. The App Shell implements [AppSessionBroadcast]
-///   and pipes the owner's events into it for Core. An [AppSessionEnded]
-///   says why with an [AppSessionEndReason]. Tokens flow only from the
-///   session owner, through the App Shell's session broadcast, to Core, and
-///   from Core to the backend.
+///   session when Core asks. The host passes the owner to Core's bootstrap,
+///   and Core publishes the session to every other micro app through
+///   [SessionContext]. An [AppSessionEnded] says why with an
+///   [AppSessionEndReason]. Tokens flow only from the session owner to Core,
+///   and from Core to the backend.
 /// * **Outcomes and exceptions**: [Result] with [Ok] and [Err], and the
 ///   exceptions [ApiException], [StorageException], [NavigationException],
 ///   [AppSessionRefreshException], [DuplicateEndpointException], and
@@ -111,7 +111,6 @@
 /// @docImport 'src/routing/app_navigator.dart';
 /// @docImport 'src/routing/micro_app_route.dart';
 /// @docImport 'src/session/app_session.dart';
-/// @docImport 'src/session/app_session_broadcast.dart';
 /// @docImport 'src/session/app_session_end_reason.dart';
 /// @docImport 'src/session/app_session_event.dart';
 /// @docImport 'src/session/app_session_owner.dart';
@@ -150,7 +149,6 @@ export 'src/micro_app/modular_app_host.dart';
 export 'src/routing/app_navigator.dart';
 export 'src/routing/micro_app_route.dart';
 export 'src/session/app_session.dart';
-export 'src/session/app_session_broadcast.dart';
 export 'src/session/app_session_end_reason.dart';
 export 'src/session/app_session_event.dart';
 export 'src/session/app_session_owner.dart';
