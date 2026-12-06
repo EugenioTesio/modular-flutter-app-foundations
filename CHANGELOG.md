@@ -11,7 +11,7 @@ of them makes the Foundations release breaking too.
 ## 0.5.0
 
 **Breaking.** Delivers switchable_state 0.2.0 (breaking for adapter authors:
-see Breaking below). Adds the session owner contract.
+see Breaking below).
 
 **Delivers**
 
@@ -28,25 +28,17 @@ Both are re-exported unchanged from `package:foundations/foundations.dart`.
 
 ### Added
 
-- The session owner contract. The one micro app that owns the login flow,
-  such as `auth_microapp`, implements `SessionOwner`, which is a
-  `SessionContext`: it publishes the session state itself, keeps the tokens,
-  gives Core the current access token, and refreshes it when Core asks. The
-  host passes it to Core's bootstrap, and Core gives it to every micro app as
-  its session context. New types: `SessionOwner`, `SessionAccessToken`,
-  `FreshApiClientFactory`, and the sealed `SessionRefreshException` with
-  `SessionRefreshRejectedException` and `SessionRefreshFailedException`. The
-  README's "Own the session" section gives the rules.
-- The documentation of `SessionContext` and `ApiClient` states that tokens
-  flow only from the session owner to Core, and from Core to the backend.
+- The documentation of `SessionContext` states that the micro app that owns
+  authentication implements it and keeps the tokens, and that Core only
+  delivers it to every micro app. The README's "The session" section
+  explains it.
 
 ### Changed
 
 - `switchable_state` moves from 0.1.0 to 0.2.0. The development adapters and
   the example's adapter move to `^0.2.0`.
 
-No existing Foundations declaration changes. Micro apps that don't own the
-session change no code.
+No existing Foundations declaration changes.
 
 ### Deprecated
 

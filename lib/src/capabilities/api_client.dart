@@ -194,9 +194,8 @@ final class ApiResponse {
 ///
 /// Built-in: Core implements it, resolves each path against the current
 /// environment's base address, and gives it to each micro app through its
-/// context. Tokens flow only from the session owner to Core, and from Core
-/// to the backend, so this client attaches them itself. In tests, implement
-/// [send] with a fake that returns canned results; no network is involved.
+/// context. In tests, implement [send] with a fake that returns canned
+/// results; no network is involved.
 ///
 /// Usage from a micro app:
 /// ```dart

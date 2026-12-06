@@ -17,15 +17,9 @@
 ///   so any host integrates any micro app the same way, and
 ///   [ModularAppContainer], which runs that integration for a host, with
 ///   the host's own declarations in a [ModularAppHost].
-/// * **The session owner contract**, for the one micro app that owns the
-///   login flow: it implements [SessionOwner], which is the [SessionContext]
-///   every micro app reads, keeps the tokens, gives Core the current
-///   [SessionAccessToken], and refreshes it when Core asks. Tokens flow only
-///   from the session owner to Core, and from Core to the backend.
 /// * **Outcomes and exceptions**: [Result] with [Ok] and [Err], and the
 ///   exceptions [ApiException], [StorageException], [NavigationException],
-///   [SessionRefreshException], [DuplicateEndpointException], and
-///   [ModularAppStartupException].
+///   [DuplicateEndpointException], and [ModularAppStartupException].
 /// * **The unified design system**, re-exported unchanged, with multi-brand
 ///   theming:
 ///   * Brands are data. [DsW3cBrandParser] reads a [DsBrand] from a brand
@@ -93,7 +87,6 @@
 /// @docImport 'src/exceptions/duplicate_endpoint_exception.dart';
 /// @docImport 'src/exceptions/modular_app_startup_exception.dart';
 /// @docImport 'src/exceptions/navigation_exception.dart';
-/// @docImport 'src/exceptions/session_refresh_exception.dart';
 /// @docImport 'src/exceptions/storage_exception.dart';
 /// @docImport 'src/inter_module/endpoint_provider.dart';
 /// @docImport 'src/inter_module/inter_module_communication.dart';
@@ -107,8 +100,6 @@
 /// @docImport 'src/micro_app/modular_app_host.dart';
 /// @docImport 'src/routing/app_navigator.dart';
 /// @docImport 'src/routing/micro_app_route.dart';
-/// @docImport 'src/session/session_access_token.dart';
-/// @docImport 'src/session/session_owner.dart';
 library;
 
 // Delivered packages, re-exported unchanged: no show, hide, or renames.
@@ -129,7 +120,6 @@ export 'src/exceptions/api_exception.dart';
 export 'src/exceptions/duplicate_endpoint_exception.dart';
 export 'src/exceptions/modular_app_startup_exception.dart';
 export 'src/exceptions/navigation_exception.dart';
-export 'src/exceptions/session_refresh_exception.dart';
 export 'src/exceptions/storage_exception.dart';
 export 'src/inter_module/endpoint_provider.dart';
 export 'src/inter_module/inter_module_communication.dart';
@@ -143,5 +133,3 @@ export 'src/micro_app/modular_app_container.dart';
 export 'src/micro_app/modular_app_host.dart';
 export 'src/routing/app_navigator.dart';
 export 'src/routing/micro_app_route.dart';
-export 'src/session/session_access_token.dart';
-export 'src/session/session_owner.dart';
