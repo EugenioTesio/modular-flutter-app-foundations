@@ -24,7 +24,7 @@ void main() {
     const files = [
       'lib/src/capabilities/session_context.dart',
       'lib/src/capabilities/api_client.dart',
-      'lib/src/session/app_session_owner.dart',
+      'lib/src/session/session_owner.dart',
     ];
 
     for (final path in files) {

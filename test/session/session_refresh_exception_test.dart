@@ -1,25 +1,21 @@
-// Feature: Refresh failures and session end reasons (FR-053, FR-078, FR-082).
+// Feature: Refresh failures that the session owner returns (FR-053, FR-082).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foundations/foundations.dart';
 
-/// Matches every refresh failure without a default branch.
-String explainRefresh(AppSessionRefreshException failure) => switch (failure) {
-  AppSessionRefreshRejectedException() => 'sign in again',
-  AppSessionRefreshFailedException(:final cause) => 'retry: ${cause.type.name}',
-};
-
-/// Matches every session end reason without a default branch.
-String explainEnd(AppSessionEndReason reason) => switch (reason) {
-  AppSessionEndReason.signedOut => 'signed out',
-  AppSessionEndReason.refreshRejected => 'rejected',
-  AppSessionEndReason.refreshTokenExpired => 'expired',
-};
+/// Explanations of refresh failures, matched without a default branch.
+abstract final class RefreshFailureExplainer {
+  /// Returns what the user should do after [failure].
+  static String explain(SessionRefreshException failure) => switch (failure) {
+    SessionRefreshRejectedException() => 'sign in again',
+    SessionRefreshFailedException(:final cause) => 'retry: ${cause.type.name}',
+  };
+}
 
 void main() {
   group('Given each refresh failure', () {
-    const failures = <AppSessionRefreshException>[
-      AppSessionRefreshRejectedException(),
-      AppSessionRefreshFailedException(
+    const failures = <SessionRefreshException>[
+      SessionRefreshRejectedException(),
+      SessionRefreshFailedException(
         ApiException(type: ApiExceptionType.noConnectivity),
       ),
     ];
@@ -27,7 +23,9 @@ void main() {
     test('When they are matched exhaustively, '
         'Then each lands in its own branch', () {
       // When
-      final explanations = failures.map(explainRefresh).toList();
+      final explanations = failures
+          .map(RefreshFailureExplainer.explain)
+          .toList();
 
       // Then
       expect(explanations, ['sign in again', 'retry: noConnectivity']);
@@ -50,7 +48,7 @@ void main() {
 
     test('When the cause is read, Then it is the one given', () {
       // Given
-      const failure = AppSessionRefreshFailedException(cause);
+      const failure = SessionRefreshFailedException(cause);
 
       // When
       final held = failure.cause;
@@ -62,9 +60,9 @@ void main() {
     test('When two are built from equal causes, Then they are equal', () {
       // Given
       // ignore: prefer_const_constructors
-      final first = AppSessionRefreshFailedException(cause);
-      const second = AppSessionRefreshFailedException(cause);
-      const other = AppSessionRefreshFailedException(
+      final first = SessionRefreshFailedException(cause);
+      const second = SessionRefreshFailedException(cause);
+      const other = SessionRefreshFailedException(
         ApiException(type: ApiExceptionType.timeout),
       );
 
@@ -81,8 +79,8 @@ void main() {
     test('When they are compared, Then they are equal', () {
       // Given
       // ignore: prefer_const_constructors
-      final first = AppSessionRefreshRejectedException();
-      const second = AppSessionRefreshRejectedException();
+      final first = SessionRefreshRejectedException();
+      const second = SessionRefreshRejectedException();
 
       // When
       final equal = first == second;
@@ -90,17 +88,6 @@ void main() {
       // Then
       expect(equal, isTrue);
       expect(first.hashCode, second.hashCode);
-    });
-  });
-
-  group('Given each session end reason', () {
-    test('When they are matched exhaustively, '
-        'Then each lands in its own branch', () {
-      // When
-      final explanations = AppSessionEndReason.values.map(explainEnd).toList();
-
-      // Then
-      expect(explanations, ['signed out', 'rejected', 'expired']);
     });
   });
 }

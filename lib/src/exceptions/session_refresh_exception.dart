@@ -1,28 +1,27 @@
 /// @docImport '../common/result.dart';
-/// @docImport '../session/app_session_end_reason.dart';
-/// @docImport '../session/app_session_owner.dart';
+/// @docImport '../session/session_owner.dart';
 library;
 
 import 'package:flutter/foundation.dart';
 
 import 'api_exception.dart';
 
-/// Exception returned when the session owner can't refresh the session.
+/// Exception returned when the session owner can't refresh the access token.
 ///
-/// Use this as the failure type of [AppSessionOwner.refresh]. It is
+/// Use this as the failure type of [SessionOwner.refresh]. It is
 /// `sealed`, so a `switch` over it is checked for exhaustiveness: the refresh
-/// token was rejected ([AppSessionRefreshRejectedException]), or the refresh
-/// failed for another reason ([AppSessionRefreshFailedException]).
+/// token was rejected ([SessionRefreshRejectedException]), or the refresh
+/// failed for another reason ([SessionRefreshFailedException]).
 ///
-/// This is **not** thrown: [AppSessionOwner.refresh] returns it inside an
+/// This is **not** thrown: [SessionOwner.refresh] returns it inside an
 /// [Err]. Its variants live in this file because Dart requires a sealed
 /// class's subtypes in the same library.
 ///
 /// Built-in: Core decides from the variant whether the session ends or
 /// stays.
 @immutable
-sealed class AppSessionRefreshException implements Exception {
-  const AppSessionRefreshException();
+sealed class SessionRefreshException implements Exception {
+  const SessionRefreshException();
 }
 
 /// Exception returned when the refresh token is no longer valid, so the
@@ -31,33 +30,31 @@ sealed class AppSessionRefreshException implements Exception {
 /// Use this when the backend refuses the refresh token, for example with
 /// HTTP 400 `invalid_grant` or HTTP 401.
 ///
-/// Built-in: Core ends the session and notifies every micro app once. Calls
-/// waiting for the refresh return [ApiExceptionType.unauthorized]. Core then
-/// calls [AppSessionOwner.onSessionEnded] with
-/// [AppSessionEndReason.refreshRejected].
+/// Built-in: the owner ends the session before returning it, publishing the
+/// signed-out state once. Calls waiting for the refresh return
+/// [ApiExceptionType.unauthorized].
 ///
 /// Usage from a session owner:
 /// ```dart
 /// return switch (await client.post('/token', body: body)) {
-///   Ok(:final value) => Ok(parseSession(value.body)),
+///   Ok(:final value) => Ok(parseAccessToken(value.body)),
 ///   Err(failure: ApiException(type: ApiExceptionType.unauthorized)) =>
-///     const Err(AppSessionRefreshRejectedException()),
-///   Err(:final failure) => Err(AppSessionRefreshFailedException(failure)),
+///     const Err(SessionRefreshRejectedException()),
+///   Err(:final failure) => Err(SessionRefreshFailedException(failure)),
 /// };
 /// ```
-final class AppSessionRefreshRejectedException
-    extends AppSessionRefreshException {
+final class SessionRefreshRejectedException extends SessionRefreshException {
   /// Creates a rejected-refresh exception.
-  const AppSessionRefreshRejectedException();
+  const SessionRefreshRejectedException();
 
   @override
-  bool operator ==(Object other) => other is AppSessionRefreshRejectedException;
+  bool operator ==(Object other) => other is SessionRefreshRejectedException;
 
   @override
-  int get hashCode => (AppSessionRefreshRejectedException).hashCode;
+  int get hashCode => (SessionRefreshRejectedException).hashCode;
 
   @override
-  String toString() => 'AppSessionRefreshRejectedException()';
+  String toString() => 'SessionRefreshRejectedException()';
 }
 
 /// Exception returned when a refresh fails for another reason, so the session
@@ -73,16 +70,15 @@ final class AppSessionRefreshRejectedException
 /// Usage from a session owner:
 /// ```dart
 /// case Err(:final failure):
-///   return Err(AppSessionRefreshFailedException(failure));
+///   return Err(SessionRefreshFailedException(failure));
 /// ```
-final class AppSessionRefreshFailedException
-    extends AppSessionRefreshException {
+final class SessionRefreshFailedException extends SessionRefreshException {
   /// Creates a failed-refresh exception.
   ///
   /// Parameters:
   /// * [cause] - The failure that the waiting calls return, such as one of
   ///   type [ApiExceptionType.noConnectivity].
-  const AppSessionRefreshFailedException(this.cause);
+  const SessionRefreshFailedException(this.cause);
 
   /// Failure of the refresh call, which the calls waiting for the refresh
   /// return.
@@ -90,11 +86,11 @@ final class AppSessionRefreshFailedException
 
   @override
   bool operator ==(Object other) =>
-      other is AppSessionRefreshFailedException && other.cause == cause;
+      other is SessionRefreshFailedException && other.cause == cause;
 
   @override
-  int get hashCode => Object.hash(AppSessionRefreshFailedException, cause);
+  int get hashCode => Object.hash(SessionRefreshFailedException, cause);
 
   @override
-  String toString() => 'AppSessionRefreshFailedException($cause)';
+  String toString() => 'SessionRefreshFailedException($cause)';
 }

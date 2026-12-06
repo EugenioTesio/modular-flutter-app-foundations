@@ -2,6 +2,8 @@
 /// @docImport '../capabilities/app_logger.dart';
 /// @docImport '../capabilities/crash_reporter.dart';
 /// @docImport '../inter_module/inter_module_validator.dart';
+/// @docImport '../micro_app/micro_app_context.dart';
+/// @docImport '../session/session_owner.dart';
 library;
 
 import 'package:flutter/foundation.dart';
@@ -13,8 +15,9 @@ import 'package:flutter/foundation.dart';
 /// [AppLogger], analytics, or crash reports. [toString] prints only [userId]
 /// for that reason.
 ///
-/// This is **not** a credential holder: it never contains tokens. Core keeps
-/// them and [ApiClient] attaches them to backend calls itself.
+/// This is **not** a credential holder: it never contains tokens. The
+/// [SessionOwner] keeps them, and [ApiClient] attaches the access token to
+/// backend calls itself.
 ///
 /// Usage from a micro app:
 /// ```dart
@@ -100,8 +103,8 @@ final class UserIdentity {
 /// Use this in a `switch` to adapt the interface to whether a user is signed
 /// in; the class is `sealed`, so the switch is checked for exhaustiveness.
 ///
-/// Built-in: Core moves the session between states, and each transition is
-/// emitted on [SessionContext.changes]:
+/// Built-in: the [SessionOwner] moves the session between states, and each
+/// transition is emitted on [SessionContext.changes]:
 ///
 /// ```text
 /// Unauthenticated ──sign-in──► Authenticated(A)
@@ -116,8 +119,8 @@ sealed class SessionState {
 /// Session state in which a user is signed in.
 ///
 /// This is **not** a token holder: it carries no session, access, or refresh
-/// tokens. Core keeps them and [ApiClient] attaches them, so no micro app can
-/// log or leak them.
+/// tokens. The [SessionOwner] keeps them and [ApiClient] attaches the access
+/// token, so no other micro app can log or leak them.
 final class Authenticated extends SessionState {
   /// Creates the signed-in state.
   ///
@@ -162,10 +165,11 @@ final class Unauthenticated extends SessionState {
 /// Use this to read who is signed in with [current], and to react to
 /// sign-in, sign-out, expiry, or a user switch by listening to [changes].
 ///
-/// This is **not** writable by micro apps: only Core changes the session.
+/// This is **not** writable by micro apps: only the micro app that owns the
+/// login flow changes the session, through its [SessionOwner].
 ///
-/// Built-in: Core implements it from the application's authentication and
-/// gives the same instance to every micro app through its context. Tokens
+/// Built-in: the [SessionOwner] implements it, and Core gives that same
+/// instance to every micro app as its [MicroAppContext.session]. Tokens
 /// flow only from the session owner to Core, and from Core to the backend,
 /// so no state read here ever holds one.
 ///
