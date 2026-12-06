@@ -3,22 +3,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:foundations/foundations.dart';
 
 /// Matches every refresh failure without a default branch.
-String explainRefresh(SessionRefreshException failure) => switch (failure) {
-  SessionRefreshRejectedException() => 'sign in again',
-  SessionRefreshFailedException(:final cause) => 'retry: ${cause.type.name}',
+String explainRefresh(AppSessionRefreshException failure) => switch (failure) {
+  AppSessionRefreshRejectedException() => 'sign in again',
+  AppSessionRefreshFailedException(:final cause) => 'retry: ${cause.type.name}',
 };
 
 /// Matches every session end reason without a default branch.
-String explainEnd(SessionEndReason reason) => switch (reason) {
-  SessionEndReason.refreshRejected => 'rejected',
-  SessionEndReason.refreshTokenExpired => 'expired',
+String explainEnd(AppSessionEndReason reason) => switch (reason) {
+  AppSessionEndReason.signedOut => 'signed out',
+  AppSessionEndReason.refreshRejected => 'rejected',
+  AppSessionEndReason.refreshTokenExpired => 'expired',
 };
 
 void main() {
   group('Given each refresh failure', () {
-    const failures = <SessionRefreshException>[
-      SessionRefreshRejectedException(),
-      SessionRefreshFailedException(
+    const failures = <AppSessionRefreshException>[
+      AppSessionRefreshRejectedException(),
+      AppSessionRefreshFailedException(
         ApiException(type: ApiExceptionType.noConnectivity),
       ),
     ];
@@ -49,7 +50,7 @@ void main() {
 
     test('When the cause is read, Then it is the one given', () {
       // Given
-      const failure = SessionRefreshFailedException(cause);
+      const failure = AppSessionRefreshFailedException(cause);
 
       // When
       final held = failure.cause;
@@ -61,9 +62,9 @@ void main() {
     test('When two are built from equal causes, Then they are equal', () {
       // Given
       // ignore: prefer_const_constructors
-      final first = SessionRefreshFailedException(cause);
-      const second = SessionRefreshFailedException(cause);
-      const other = SessionRefreshFailedException(
+      final first = AppSessionRefreshFailedException(cause);
+      const second = AppSessionRefreshFailedException(cause);
+      const other = AppSessionRefreshFailedException(
         ApiException(type: ApiExceptionType.timeout),
       );
 
@@ -80,8 +81,8 @@ void main() {
     test('When they are compared, Then they are equal', () {
       // Given
       // ignore: prefer_const_constructors
-      final first = SessionRefreshRejectedException();
-      const second = SessionRefreshRejectedException();
+      final first = AppSessionRefreshRejectedException();
+      const second = AppSessionRefreshRejectedException();
 
       // When
       final equal = first == second;
@@ -96,10 +97,10 @@ void main() {
     test('When they are matched exhaustively, '
         'Then each lands in its own branch', () {
       // When
-      final explanations = SessionEndReason.values.map(explainEnd).toList();
+      final explanations = AppSessionEndReason.values.map(explainEnd).toList();
 
       // Then
-      expect(explanations, ['rejected', 'expired']);
+      expect(explanations, ['signed out', 'rejected', 'expired']);
     });
   });
 }

@@ -17,15 +17,17 @@
 ///   so any host integrates any micro app the same way, and
 ///   [ModularAppContainer], which runs that integration for a host, with
 ///   the host's own declarations in a [ModularAppHost].
-/// * **The session source contract**, for the one micro app that owns the
-///   login flow: it implements [SessionSource], and grants sessions through
-///   the [SessionKeeper] that Core attaches, with a [SessionGrant] that holds
-///   [SessionTokens]. Core reports why it ended a session with a
-///   [SessionEndReason]. Tokens flow only from the session source to Core,
-///   and from Core to the backend.
+/// * **The session contract**, for the one micro app that owns the login
+///   flow: it implements [AppSessionOwner], announces sign-ins and sign-outs
+///   as [AppSessionEvent]s that carry an [AppSession], and refreshes the
+///   session when Core asks. The App Shell implements [AppSessionBroadcast]
+///   and pipes the owner's events into it for Core. An [AppSessionEnded]
+///   says why with an [AppSessionEndReason]. Tokens flow only from the
+///   session owner, through the App Shell's session broadcast, to Core, and
+///   from Core to the backend.
 /// * **Outcomes and exceptions**: [Result] with [Ok] and [Err], and the
 ///   exceptions [ApiException], [StorageException], [NavigationException],
-///   [SessionRefreshException], [DuplicateEndpointException], and
+///   [AppSessionRefreshException], [DuplicateEndpointException], and
 ///   [ModularAppStartupException].
 /// * **The unified design system**, re-exported unchanged, with multi-brand
 ///   theming:
@@ -91,10 +93,10 @@
 /// @docImport 'src/capabilities/session_context.dart';
 /// @docImport 'src/common/result.dart';
 /// @docImport 'src/exceptions/api_exception.dart';
+/// @docImport 'src/exceptions/app_session_refresh_exception.dart';
 /// @docImport 'src/exceptions/duplicate_endpoint_exception.dart';
 /// @docImport 'src/exceptions/modular_app_startup_exception.dart';
 /// @docImport 'src/exceptions/navigation_exception.dart';
-/// @docImport 'src/exceptions/session_refresh_exception.dart';
 /// @docImport 'src/exceptions/storage_exception.dart';
 /// @docImport 'src/inter_module/endpoint_provider.dart';
 /// @docImport 'src/inter_module/inter_module_communication.dart';
@@ -108,11 +110,11 @@
 /// @docImport 'src/micro_app/modular_app_host.dart';
 /// @docImport 'src/routing/app_navigator.dart';
 /// @docImport 'src/routing/micro_app_route.dart';
-/// @docImport 'src/session/session_end_reason.dart';
-/// @docImport 'src/session/session_grant.dart';
-/// @docImport 'src/session/session_keeper.dart';
-/// @docImport 'src/session/session_source.dart';
-/// @docImport 'src/session/session_tokens.dart';
+/// @docImport 'src/session/app_session.dart';
+/// @docImport 'src/session/app_session_broadcast.dart';
+/// @docImport 'src/session/app_session_end_reason.dart';
+/// @docImport 'src/session/app_session_event.dart';
+/// @docImport 'src/session/app_session_owner.dart';
 library;
 
 // Delivered packages, re-exported unchanged: no show, hide, or renames.
@@ -130,10 +132,10 @@ export 'src/capabilities/key_value_store.dart';
 export 'src/capabilities/session_context.dart';
 export 'src/common/result.dart';
 export 'src/exceptions/api_exception.dart';
+export 'src/exceptions/app_session_refresh_exception.dart';
 export 'src/exceptions/duplicate_endpoint_exception.dart';
 export 'src/exceptions/modular_app_startup_exception.dart';
 export 'src/exceptions/navigation_exception.dart';
-export 'src/exceptions/session_refresh_exception.dart';
 export 'src/exceptions/storage_exception.dart';
 export 'src/inter_module/endpoint_provider.dart';
 export 'src/inter_module/inter_module_communication.dart';
@@ -147,8 +149,8 @@ export 'src/micro_app/modular_app_container.dart';
 export 'src/micro_app/modular_app_host.dart';
 export 'src/routing/app_navigator.dart';
 export 'src/routing/micro_app_route.dart';
-export 'src/session/session_end_reason.dart';
-export 'src/session/session_grant.dart';
-export 'src/session/session_keeper.dart';
-export 'src/session/session_source.dart';
-export 'src/session/session_tokens.dart';
+export 'src/session/app_session.dart';
+export 'src/session/app_session_broadcast.dart';
+export 'src/session/app_session_end_reason.dart';
+export 'src/session/app_session_event.dart';
+export 'src/session/app_session_owner.dart';

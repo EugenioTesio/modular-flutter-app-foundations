@@ -11,7 +11,7 @@ of them makes the Foundations release breaking too.
 ## 0.5.0
 
 **Breaking.** Delivers switchable_state 0.2.0 (breaking for adapter authors:
-see Breaking below). Adds the session source contract.
+see Breaking below). Adds the session contract.
 
 **Delivers**
 
@@ -28,16 +28,21 @@ Both are re-exported unchanged from `package:foundations/foundations.dart`.
 
 ### Added
 
-- The session source contract, for the one micro app that owns the login
-  flow, such as `auth_microapp`. It implements `SessionSource`, which the
-  host passes to Core's bootstrap, and grants sessions through the
-  `SessionKeeper` that Core attaches. New types: `SessionSource`,
-  `SessionKeeper`, `SessionGrant`, `SessionTokens`, `SessionEndReason`, and
-  the sealed `SessionRefreshException` with
-  `SessionRefreshRejectedException` and `SessionRefreshFailedException`.
-  The README's "Own the session" section gives the rules.
+- The session contract. The one micro app that owns the login flow, such as
+  `auth_microapp`, implements `AppSessionOwner`: it announces each sign-in
+  and sign-out as an `AppSessionEvent` on a stream it creates in its
+  constructor, and refreshes the session when Core asks. The App Shell
+  implements the abstract `AppSessionBroadcast` and pipes the owner's events
+  into it for Core. New types: `AppSession`, `AppSessionEvent` (sealed, with
+  `AppSessionStarted`, `AppSessionRefreshed`, and `AppSessionEnded`),
+  `AppSessionEndReason`, `AppSessionOwner`, `FreshApiClientFactory`,
+  `AppSessionBroadcast`, and the sealed `AppSessionRefreshException` with
+  `AppSessionRefreshRejectedException` and
+  `AppSessionRefreshFailedException`. The README's "Own the session" section
+  gives the rules.
 - The documentation of `SessionContext` and `ApiClient` states that tokens
-  flow only from the session source to Core, and from Core to the backend.
+  flow only from the session owner, through the App Shell's session
+  broadcast, to Core, and from Core to the backend.
 
 ### Changed
 
