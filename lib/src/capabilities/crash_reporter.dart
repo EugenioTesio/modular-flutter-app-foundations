@@ -47,7 +47,7 @@ abstract interface class CrashReporter {
   /// * [error] - The error or exception that was caught. Its message is sent
   ///   with the report.
   /// * [stackTrace] - Optional stack trace of the error; `null` when there is
-  ///   none, as for the failure inside an [Err].
+  ///   none, as for the exception inside an [Err].
   /// * [reason] - Optional short, human-readable explanation.
   /// * [context] - Optional values that help diagnose this error, each a
   ///   [String], [num], or [bool]; defaults to empty. Later reports don't

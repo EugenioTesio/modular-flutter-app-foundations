@@ -1,6 +1,8 @@
-// Feature: Foundations holds no global state (FR-016, SC-012).
+// Feature: Foundations holds no global state but the initialized injector
+// (FR-016 as amended by spec 003 R30, SC-012).
 // No `static` field that is not `const`, and no top-level `var`, `late`, or
-// mutable typed variable.
+// mutable typed variable. The one exception is `Injector._current`,
+// the injector the host initializes and `Injector.I` returns.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +17,11 @@ final _topLevelTypedMutable = RegExp(
   r'sealed|base|interface|mixin|enum|extension|return)\b)'
   r'[A-Za-z_][\w<>?,\[\] ]*\s+\w+\s*(?:=(?!>)|;)',
 );
+
+/// The one allowed global: the injector the host initializes as `Injector.I`.
+const _allowedGlobals = {
+  'lib/src/injection/injector.dart': 'static InjectorAbstraction? _current;',
+};
 
 /// Returns the offending lines of [source], ignoring comments.
 List<String> findGlobalState(String source) => source
@@ -74,7 +81,8 @@ typedef Handler = void Function();
   });
 
   group('Given the Dart files under lib/', () {
-    test('When each file is scanned, Then none declares global state', () {
+    test('When each file is scanned, Then none declares global state but '
+        'the initialized injector', () {
       // Given
       final files = Directory('lib')
           .listSync(recursive: true)
@@ -85,11 +93,24 @@ typedef Handler = void Function();
       final offenders = [
         for (final file in files)
           for (final line in findGlobalState(file.readAsStringSync()))
-            '${file.path}: ${line.trim()}',
+            if (_allowedGlobals[file.path] != line.trim())
+              '${file.path}: ${line.trim()}',
       ];
 
       // Then
       expect(offenders, isEmpty);
+    });
+
+    test('When Injector is scanned, Then its one global is still '
+        'the initialized injector', () {
+      // Given
+      final source = File('lib/src/injection/injector.dart').readAsStringSync();
+
+      // When
+      final globals = findGlobalState(source).map((line) => line.trim());
+
+      // Then
+      expect(globals, [_allowedGlobals.values.single]);
     });
   });
 }

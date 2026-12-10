@@ -15,13 +15,13 @@ class ModuleBDetailsProvider implements DataEndpointProvider {
   ) async {
     final id = parameters['id'];
     if (id is! String || id.trim().isEmpty) {
-      return const InterModuleCommunicationResponse.failure(
+      return const InterModuleCommunicationResponse.error(
         statusCode: InterModuleStatusCode.badRequest,
         errorCode: 'invalid_id',
       );
     }
     if (id != '123') {
-      return const InterModuleCommunicationResponse.failure(
+      return const InterModuleCommunicationResponse.error(
         statusCode: InterModuleStatusCode.notFound,
         errorCode: 'details_not_found',
       );

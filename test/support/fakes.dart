@@ -158,10 +158,10 @@ final class LogEntry {
   /// The entry's message.
   final String message;
 
-  /// The failure, if any.
+  /// The exception, if any.
   final Object? error;
 
-  /// The failure's stack trace, if any.
+  /// The exception's stack trace, if any.
   final StackTrace? stackTrace;
 
   /// Structured values.
@@ -315,16 +315,16 @@ class InMemoryKeyValueStore implements KeyValueStore {
 
   @override
   Future<Result<void, StorageException>> write(String key, String value) async {
-    final failure = _undeclared<void>(key);
-    if (failure != null) return failure;
+    final exception = _undeclared<void>(key);
+    if (exception != null) return exception;
     entries[key] = value;
     return const Ok(null);
   }
 
   @override
   Future<Result<void, StorageException>> delete(String key) async {
-    final failure = _undeclared<void>(key);
-    if (failure != null) return failure;
+    final exception = _undeclared<void>(key);
+    if (exception != null) return exception;
     entries.remove(key);
     return const Ok(null);
   }

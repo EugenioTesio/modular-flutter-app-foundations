@@ -129,16 +129,16 @@ final class AccountsOverview {
         );
         logger.info('overview loaded');
         return OverviewShown(balance: balance, showSavings: showSavings);
-      case Err(failure: ApiException(type: ApiExceptionType.unauthorized)):
+      case Err(exception: ApiException(type: ApiExceptionType.unauthorized)):
         logger.warning('session expired');
         return const OverviewSessionExpired();
-      case Err(:final failure):
+      case Err(:final exception):
         await crashReporter.recordError(
-          failure,
+          exception,
           null,
           reason: 'overview failed',
         );
-        logger.error('overview failed', error: failure);
+        logger.error('overview failed', error: exception);
         final cached = await store.read(_lastBalanceKey);
         return OverviewUnavailable(switch (cached) {
           Ok(:final value) => value,
@@ -468,7 +468,7 @@ void main() {
 
   group('Given the session has expired (scenario 9)', () {
     test('When the overview loads, '
-        'Then the feature sees the unauthorized failure type', () async {
+        'Then the feature sees the unauthorized exception type', () async {
       // Given
       final harness = Harness(
         respond: _failWith(ApiExceptionType.unauthorized),

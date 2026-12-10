@@ -125,19 +125,19 @@ class ReferenceInterModuleCommunication implements InterModuleCommunication {
   }
 
   InterModuleCommunicationResponse<T> _notRegistered<T>() =>
-      InterModuleCommunicationResponse<T>.failure(
+      InterModuleCommunicationResponse<T>.error(
         statusCode: InterModuleStatusCode.notFound,
         errorCode: InterModuleErrorCode.endpointNotRegistered,
       );
 
   InterModuleCommunicationResponse<T> _missingParameters<T>() =>
-      InterModuleCommunicationResponse<T>.failure(
+      InterModuleCommunicationResponse<T>.error(
         statusCode: InterModuleStatusCode.badRequest,
         errorCode: InterModuleErrorCode.missingRequiredParameters,
       );
 
   InterModuleCommunicationResponse<T> _internalError<T>(Object error) =>
-      InterModuleCommunicationResponse<T>.failure(
+      InterModuleCommunicationResponse<T>.error(
         statusCode: InterModuleStatusCode.internalError,
         errorCode: _defects.leakExceptionText ? '$error' : null,
       );

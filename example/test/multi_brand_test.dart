@@ -177,8 +177,9 @@ abstract final class _ForestBrand {
 
   /// Parses [json] and returns its brand, failing the test when it doesn't
   /// parse.
-  static DsBrand parse(String json) => switch (const DsW3cBrandParser().parseJson(json)) {
-    DsBrandParseSuccess(:final brand) => brand,
-    DsBrandParseFailure(:final exceptions) => fail(exceptions.join('\n')),
-  };
+  static DsBrand parse(String json) =>
+      switch (const DsW3cBrandParser().parseJson(json)) {
+        DsBrandParseSuccess(:final brand) => brand,
+        DsBrandParseFailure(:final exceptions) => fail(exceptions.join('\n')),
+      };
 }

@@ -8,19 +8,19 @@ import 'package:flutter/foundation.dart';
 /// Category of a [StorageException].
 ///
 /// Use this to tell a programming mistake ([undeclaredKey]) from a storage
-/// failure the user may hit at runtime.
+/// exception the user may hit at runtime.
 enum StorageExceptionType {
   /// The underlying storage could not be opened.
   unavailable,
 
   /// The value could not be read.
-  readFailed,
+  unreadable,
 
   /// The value could not be written.
-  writeFailed,
+  unwritable,
 
   /// The value could not be deleted.
-  deleteFailed,
+  undeletable,
 
   /// The key is not one of the calling micro app's declared
   /// [MicroApp.storedKeys].
@@ -43,10 +43,10 @@ enum StorageExceptionType {
 /// switch (await store.write('accounts.last_tab', 'savings')) {
 ///   case Ok():
 ///     break;
-///   case Err(failure: StorageException(type: StorageExceptionType.undeclaredKey)):
+///   case Err(exception: StorageException(type: StorageExceptionType.undeclaredKey)):
 ///     assert(false, 'Declare accounts.last_tab in storedKeys');
-///   case Err(:final failure):
-///     logger.warning('Could not save the tab', error: failure);
+///   case Err(:final exception):
+///     logger.warning('Could not save the tab', error: exception);
 /// }
 /// ```
 @immutable
@@ -54,11 +54,11 @@ final class StorageException implements Exception {
   /// Creates a storage exception.
   ///
   /// Parameters:
-  /// * [type] - The category of the failure.
+  /// * [type] - The category of the exception.
   /// * [key] - The key the operation was given.
   const StorageException({required this.type, required this.key});
 
-  /// Category of the failure.
+  /// Category of the exception.
   final StorageExceptionType type;
 
   /// Key the operation was given.

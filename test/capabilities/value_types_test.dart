@@ -10,12 +10,12 @@ String greet(SessionState state) => switch (state) {
   Unauthenticated() => 'Please sign in',
 };
 
-/// Matches every storage failure type without a default branch.
+/// Matches every storage exception type without a default branch.
 String explain(StorageExceptionType type) => switch (type) {
   StorageExceptionType.unavailable => 'storage unavailable',
-  StorageExceptionType.readFailed => 'could not read',
-  StorageExceptionType.writeFailed => 'could not write',
-  StorageExceptionType.deleteFailed => 'could not delete',
+  StorageExceptionType.unreadable => 'could not read',
+  StorageExceptionType.unwritable => 'could not write',
+  StorageExceptionType.undeletable => 'could not delete',
   StorageExceptionType.undeclaredKey => 'key not declared',
 };
 
@@ -289,7 +289,7 @@ void main() {
     });
   });
 
-  group('Given every storage failure type', () {
+  group('Given every storage exception type', () {
     test('When each is explained exhaustively, '
         'Then the five types, including undeclaredKey, are distinct', () {
       // When
@@ -304,18 +304,18 @@ void main() {
       expect(explanations, hasLength(5));
     });
 
-    test('When a failure is built for an undeclared key, '
+    test('When an exception is built for an undeclared key, '
         'Then it keeps the type and the key and compares by value', () {
       // Given
       // ignore: prefer_const_constructors
-      final failure = StorageException(
+      final exception = StorageException(
         type: StorageExceptionType.undeclaredKey,
         key: 'transfers.draft',
       );
 
       // When
       final same =
-          failure ==
+          exception ==
           const StorageException(
             type: StorageExceptionType.undeclaredKey,
             key: 'transfers.draft',
@@ -323,8 +323,8 @@ void main() {
 
       // Then
       expect(same, isTrue);
-      expect(failure.type, StorageExceptionType.undeclaredKey);
-      expect(failure.key, 'transfers.draft');
+      expect(exception.type, StorageExceptionType.undeclaredKey);
+      expect(exception.key, 'transfers.draft');
     });
   });
 

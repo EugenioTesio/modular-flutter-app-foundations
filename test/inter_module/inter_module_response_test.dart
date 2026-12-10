@@ -42,9 +42,9 @@ void main() {
     });
   });
 
-  group('Given a failure response', () {
+  group('Given an error response', () {
     const response =
-        InterModuleCommunicationResponse<Map<String, Object?>>.failure(
+        InterModuleCommunicationResponse<Map<String, Object?>>.error(
           statusCode: InterModuleStatusCode.notFound,
           errorCode: InterModuleErrorCode.endpointNotRegistered,
         );
@@ -65,7 +65,7 @@ void main() {
         'Then an assertion error is raised', () {
       // When
       InterModuleCommunicationResponse<Object> build() =>
-          InterModuleCommunicationResponse<Object>.failure(statusCode: 200 + 0);
+          InterModuleCommunicationResponse<Object>.error(statusCode: 200 + 0);
 
       // Then
       expect(build, throwsAssertionError);

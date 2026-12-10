@@ -30,32 +30,32 @@ void main() {
     test('When warning and error are called with an error and stack trace, '
         'Then log receives them unchanged with the matching level', () {
       // Given
-      final failure = StateError('broken');
+      final exception = StateError('broken');
       final stackTrace = StackTrace.current;
 
       // When
       logger
         ..warning(
           'retrying',
-          error: failure,
+          error: exception,
           stackTrace: stackTrace,
           context: {'attempt': 2},
         )
-        ..error('gave up', error: failure, stackTrace: stackTrace);
+        ..error('gave up', error: exception, stackTrace: stackTrace);
 
       // Then
       expect(logger.entries, [
         LogEntry(
           LogLevel.warning,
           'retrying',
-          error: failure,
+          error: exception,
           stackTrace: stackTrace,
           context: const {'attempt': 2},
         ),
         LogEntry(
           LogLevel.error,
           'gave up',
-          error: failure,
+          error: exception,
           stackTrace: stackTrace,
         ),
       ]);

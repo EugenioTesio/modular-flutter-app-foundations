@@ -10,8 +10,10 @@ of them makes the Foundations release breaking too.
 
 ## 0.5.0
 
-**Breaking.** Delivers switchable_state 0.2.0 (breaking for adapter authors:
-see Breaking below).
+**Breaking.** Renames the error-related names that said "failure", adds the
+injector that micro apps reach as `Injector.I` (so `MicroApp.initialize`
+takes no parameters), and delivers switchable_state 0.2.0 (breaking for
+adapter authors). See Breaking below.
 
 **Delivers**
 
@@ -28,17 +30,44 @@ Both are re-exported unchanged from `package:foundations/foundations.dart`.
 
 ### Added
 
-- The documentation of `SessionContext` states that the micro app that owns
-  authentication implements it and keeps the tokens, and that Core only
-  delivers it to every micro app. The README's "The session" section
-  explains it.
+- Dependency injection: `InjectorAbstraction`, with `FactoryFunc`,
+  `FactoryFuncAsync`, and `DisposingFunc`, and `Injector`, the access point
+  whose `Injector.I` reaches the injector the host initialized with
+  `Injector.init`. `Injector` implements nothing; Core holds the
+  implementation. The returned `InjectorInstance` empties `Injector.I` again
+  with `dispose`.
+  Reading `Injector.I` with none initialized throws an
+  `InjectorNotInitializedException`; initializing a second throws an
+  `InjectorAlreadyInitializedException`. Foundations still has no get_it
+  dependency: Core implements the injector over get_it.
+- `MicroAppContext.registerIn` registers a context and each of its 12
+  capabilities under a micro app's id, and `MicroAppContext.copyWith`
+  replaces some of them. `ModularAppContainer.bootstrap` registers every
+  micro app's context this way before its `initialize`, so a micro app reads
+  `Injector.I.get<MicroAppContext>(instanceName: id)!.analytics` or
+  `Injector.I.get<Analytics>(instanceName: id)!`, the same instance.
+- The documentation of `SessionContext` states how the session reaches
+  micro apps. The micro app that owns authentication keeps the tokens and
+  publishes the session as a stream, the host connects that stream to Core,
+  and Core implements `SessionContext` and delivers it to every micro app.
+  The README's "The session" section explains it.
 
 ### Changed
 
 - `switchable_state` moves from 0.1.0 to 0.2.0. The development adapters and
   the example's adapter move to `^0.2.0`.
 
-No existing Foundations declaration changes.
+- Error-related names say "exception" or "error", never "failure":
+  - `Err.failure` is now `Err.exception`, and the type parameters of
+    `Result`, `Ok`, and `Err` are `<T, E>`.
+  - `InterModuleCommunicationResponse.failure` is now
+    `InterModuleCommunicationResponse.error`.
+  - `StorageExceptionType.readFailed`, `writeFailed`, and `deleteFailed` are
+    now `unreadable`, `unwritable`, and `undeletable`.
+
+- `MicroApp.initialize()` takes no parameters. A micro app reads its context
+  and capabilities from `Injector.I` under its id.
+- `ModularAppContainer.bootstrap` needs an initialized injector.
 
 ### Deprecated
 
@@ -60,7 +89,25 @@ None.
   - Writing a snapshot equal to the current one no longer notifies watchers,
     the first write included. A micro app that relied on that rebuild must
     write a different snapshot.
-- Micro apps keep compiling: the changes widen types and add members.
+- Micro apps, providers, and hosts rename what they use:
+  - `Err(:final failure)` and `Err(failure: …)` patterns, and reads of
+    `.failure`, become `exception`.
+  - `InterModuleCommunicationResponse.failure(…)` becomes
+    `InterModuleCommunicationResponse.error(…)`, with the same parameters.
+  - `StorageExceptionType.readFailed`, `writeFailed`, and `deleteFailed`
+    become `unreadable`, `unwritable`, and `undeletable`.
+- Micro apps read their context from the injector:
+  - `Future<void> initialize(MicroAppContext context)` becomes
+    `Future<void> initialize()`.
+  - Where the micro app kept the context, read it with
+    `Injector.I.get<MicroAppContext>(instanceName: id)!`, or read one
+    capability with `Injector.I.get<ApiClient>(instanceName: id)!`.
+  - Register the micro app's own types in `Injector.I` instead of building
+    them only in fields; constructor overrides of those types still work.
+- Hosts initialize an injector with `Injector.init` before
+  `ModularAppContainer.bootstrap`, and dispose it with the returned
+  `InjectorInstance` and a `reset` when they tear down. Core does this
+  itself. Tests that bootstrap a container initialize one per test.
 
 ## 0.4.0
 

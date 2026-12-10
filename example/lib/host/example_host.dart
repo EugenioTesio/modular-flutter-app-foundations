@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:foundations/foundations.dart';
 
+import 'example_injector.dart';
 import 'example_inter_module_communication.dart';
 import 'example_navigator.dart';
 import 'example_services.dart';
@@ -10,7 +11,8 @@ import 'example_services.dart';
 ///
 /// [start] runs the host sequence through a [ModularAppContainer], which:
 /// 1. Checks that ids and declared stored keys are unique.
-/// 2. Builds one [MicroAppContext] per micro app. The
+/// 2. Builds one [MicroAppContext] per micro app and registers it, with each
+///    of its capabilities, in `Injector.I` under the micro app's id. The
 ///    shared services are the same instances for everyone; the stores are
 ///    limited to each micro app's own keys.
 /// 3. Initializes the micro apps, in list order.
@@ -83,6 +85,14 @@ final class ExampleHost {
   /// micro apps share an id or a stored key, or when a route path breaks a
   /// rule, and lets a [DuplicateEndpointException] propagate.
   Future<void> start() async {
+    // One injector serves the app for its whole life. A new host replaces
+    // the previous host's registrations; the previous micro apps keep the
+    // contexts they read in initialize until their router is replaced.
+    if (Injector.isInitialized) {
+      await Injector.I.reset();
+    } else {
+      Injector.init(ExampleInjector());
+    }
     await container.bootstrap(
       communication: communication,
       contextFor: _contextFor,
@@ -96,12 +106,12 @@ final class ExampleHost {
 
   /// Disposes the micro apps in reverse order, then the router.
   ///
-  /// A failure is logged and returned with the micro app's id, and the
+  /// An exception is logged and returned with the micro app's id, and the
   /// remaining micro apps are still disposed.
   Future<List<(String, Object)>> dispose() async {
-    final failures = await container.dispose();
+    final exceptions = await container.dispose();
     navigator.dispose();
-    return failures;
+    return exceptions;
   }
 
   MicroAppContext _contextFor(MicroApp app) => MicroAppContext(

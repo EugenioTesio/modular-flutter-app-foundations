@@ -17,6 +17,10 @@ final class CardsMicroApp implements MicroApp {
   /// Role a signed-in user needs to read card details.
   static const detailsReaderRole = 'cards.details.reader';
 
+  /// Cards' id, also the name its context and capabilities are registered
+  /// under.
+  static const microAppId = 'cards';
+
   late final MicroAppContext _context;
 
   /// Maps a session to Cards' access: signed out, signed in without
@@ -31,13 +35,14 @@ final class CardsMicroApp implements MicroApp {
   };
 
   @override
-  String get id => 'cards';
+  String get id => microAppId;
 
   @override
   Set<String> get storedKeys => const {};
 
   @override
-  Future<void> initialize(MicroAppContext context) async => _context = context;
+  Future<void> initialize() async =>
+      _context = Injector.I.get<MicroAppContext>(instanceName: microAppId)!;
 
   @override
   List<MicroAppRouteNode> get routes => const [];
@@ -52,7 +57,11 @@ final class CardsMicroApp implements MicroApp {
 
   @override
   List<WidgetEndpointProvider> get widgetEndpoints => [
-    CardsHomeBannerProvider(apiClient: _context.apiClient),
+    // A capability can also be read on its own: the same instance as
+    // _context.apiClient.
+    CardsHomeBannerProvider(
+      apiClient: Injector.I.get<ApiClient>(instanceName: microAppId)!,
+    ),
   ];
 
   @override
@@ -100,12 +109,12 @@ class CardsDetailsProvider implements DataEndpointProvider {
   ) async {
     switch (access()) {
       case CardsAccess.signedOut:
-        return const InterModuleCommunicationResponse.failure(
+        return const InterModuleCommunicationResponse.error(
           statusCode: InterModuleStatusCode.badRequest,
           errorCode: InterModuleErrorCode.unauthenticated,
         );
       case CardsAccess.forbidden:
-        return const InterModuleCommunicationResponse.failure(
+        return const InterModuleCommunicationResponse.error(
           statusCode: InterModuleStatusCode.badRequest,
           errorCode: InterModuleErrorCode.forbidden,
         );
@@ -115,16 +124,16 @@ class CardsDetailsProvider implements DataEndpointProvider {
 
     final cardId = parameters['cardId'];
     if (cardId is! String || cardId.trim().isEmpty) {
-      return const InterModuleCommunicationResponse.failure(
+      return const InterModuleCommunicationResponse.error(
         statusCode: InterModuleStatusCode.badRequest,
         errorCode: 'invalid_card_id',
       );
     }
-    // Simulates an unexpected failure inside Cards.
+    // Simulates an unexpected exception inside Cards.
     if (cardId == 'boom') throw StateError('Cards storage is unavailable');
     final card = _cards[cardId];
     if (card == null) {
-      return const InterModuleCommunicationResponse.failure(
+      return const InterModuleCommunicationResponse.error(
         statusCode: InterModuleStatusCode.notFound,
         errorCode: 'card_not_found',
       );

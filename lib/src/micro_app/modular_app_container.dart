@@ -1,10 +1,12 @@
 /// @docImport '../exceptions/duplicate_endpoint_exception.dart';
+/// @docImport '../exceptions/injector_not_initialized_exception.dart';
 library;
 
 import 'package:flutter/widgets.dart';
 
 import '../capabilities/app_logger.dart';
 import '../exceptions/modular_app_startup_exception.dart';
+import '../injection/injector.dart';
 import '../inter_module/endpoint_provider.dart';
 import '../inter_module/inter_module_communication.dart';
 import '../inter_module/inter_module_endpoint.dart';
@@ -40,11 +42,13 @@ typedef MicroAppContextFactory = MicroAppContext Function(MicroApp microApp);
 /// Use this in the App Shell, a standalone example, or any other host to run
 /// the host sequence once, instead of writing it again: it checks the micro
 /// apps' and the [host]'s declarations, gives each micro app its own
-/// [MicroAppContext], initializes them, registers every endpoint, and hands
-/// the router and the localizations exactly what was declared.
+/// [MicroAppContext] in `Injector.I`, initializes them, registers every
+/// endpoint, and hands the router and the localizations exactly what was
+/// declared.
 ///
-/// This is **not** a router or a service locator: it builds no router and
-/// holds no global instance. The host builds the router from [routes], which
+/// This is **not** a router or an injector: it builds no router, and it
+/// registers in the injector the host initialized. The host builds the router
+/// from [routes], which
 /// include its own [ModularAppHost.routes], guards it with
 /// [requiresAuthentication], and passes [localizationsDelegates] to its
 /// `MaterialApp`.
@@ -55,7 +59,9 @@ typedef MicroAppContextFactory = MicroAppContext Function(MicroApp microApp);
 ///    duplicate throws a [ModularAppStartupException] before any micro app
 ///    initializes.
 /// 2. Builds one context per micro app with the host's
-///    [MicroAppContextFactory].
+///    [MicroAppContextFactory], and registers it and each of its capabilities
+///    in `Injector.I` under the micro app's id, with
+///    [MicroAppContext.registerIn].
 /// 3. Calls [MicroApp.initialize] on each micro app, in [microApps] order.
 /// 4. Reads each micro app's routes and localization delegates, and checks
 ///    the micro apps' and the [host]'s route trees without changing them.
@@ -67,6 +73,9 @@ typedef MicroAppContextFactory = MicroAppContext Function(MicroApp microApp);
 /// Rules:
 /// * A container starts once. Build a new one for a different set of micro
 ///   apps.
+/// * The host initializes an injector with [Injector.init] before
+///   [bootstrap], and removes the registrations when it tears down; [dispose]
+///   leaves them in place.
 /// * Route trees and delegates are handed over as declared: no tree is
 ///   flattened, merged, or re-rooted.
 /// * To the logs and crash reports it writes, the container adds the micro app
@@ -89,6 +98,7 @@ typedef MicroAppContextFactory = MicroAppContext Function(MicroApp microApp);
 ///     localizationsDelegates: [AppLocalizations.delegate],
 ///   ),
 /// );
+/// final instance = Injector.init(HostInjector());
 /// await container.bootstrap(
 ///   communication: communication,
 ///   contextFor: contextFor,
@@ -245,18 +255,22 @@ final class ModularAppContainer {
   /// * [communication] - The inter-module communication every context
   ///   shares; the endpoint providers are registered in it.
   /// * [contextFor] - Builds the context of each micro app, with stores
-  ///   limited to its [MicroApp.storedKeys].
+  ///   limited to its [MicroApp.storedKeys]. Each context and its
+  ///   capabilities are registered in `Injector.I` under the micro app's id
+  ///   before its [MicroApp.initialize].
   ///
   /// Each micro app's initialization time is logged at debug level through
   /// its own [MicroAppContext.logger].
   ///
-  /// Throws a [ModularAppStartupException] for a duplicate id, a stored key
+  /// Throws an [InjectorNotInitializedException] when no injector is initialized,
+  /// before anything starts. Throws a [ModularAppStartupException] for a
+  /// duplicate id, a stored key
   /// declared twice (the [host]'s included), a route path that breaks a rule
   /// (including a host route inside a micro app's namespace), or a second
   /// call. A failing
   /// [MicroApp.initialize] is logged, reported to the micro app's crash
   /// reporter, and rethrown. A [DuplicateEndpointException] from the
-  /// registration propagates. After any failure, [dispose] still releases
+  /// registration propagates. After any exception, [dispose] still releases
   /// the micro apps that did initialize.
   Future<void> bootstrap({
     required InterModuleCommunication communication,
@@ -268,6 +282,7 @@ final class ModularAppContainer {
         message: 'The container has already been bootstrapped.',
       );
     }
+    final injector = Injector.I;
     _started = true;
 
     // 1. Ids and stored keys are unique. A null owner is the host.
@@ -297,18 +312,22 @@ final class ModularAppContainer {
       }
     }
 
-    // 2. One context per micro app.
+    // 2. One context per micro app, registered under its id with its
+    // capabilities.
     final contexts = <String, MicroAppContext>{
       for (final microApp in microApps) microApp.id: contextFor(microApp),
     };
     _contexts = contexts;
+    for (final MapEntry(key: id, value: context) in contexts.entries) {
+      context.registerIn(injector, instanceName: id);
+    }
 
     // 3. Initialize, in order.
     for (final microApp in microApps) {
       final context = contexts[microApp.id]!;
       final stopwatch = Stopwatch()..start();
       try {
-        await microApp.initialize(context);
+        await microApp.initialize();
       } on Object catch (error, stackTrace) {
         await _report(
           context,
@@ -399,18 +418,18 @@ final class ModularAppContainer {
   /// [MicroAppContext.logger] and reported to its crash reporter, with its id
   /// only, and the remaining micro apps are still disposed.
   ///
-  /// Returns each failure with the micro app's id; an empty list when every
+  /// Returns each exception with the micro app's id; an empty list when every
   /// micro app disposed. Calling it again, or before [bootstrap], does
   /// nothing and returns an empty list. The gathered declarations stay
   /// readable, so a router still on screen keeps working until it is
   /// replaced.
   Future<List<(String microAppId, Object error)>> dispose() async {
-    final failures = <(String, Object)>[];
+    final exceptions = <(String, Object)>[];
     for (final microApp in _initialized.reversed) {
       try {
         await microApp.dispose();
       } on Object catch (error, stackTrace) {
-        failures.add((microApp.id, error));
+        exceptions.add((microApp.id, error));
         await _report(
           _contexts[microApp.id]!,
           'Micro app failed to dispose',
@@ -422,7 +441,7 @@ final class ModularAppContainer {
     }
     _initialized.clear();
     if (_started) _disposed = true;
-    return failures;
+    return exceptions;
   }
 
   _ModularAppDeclarations get _gathered =>

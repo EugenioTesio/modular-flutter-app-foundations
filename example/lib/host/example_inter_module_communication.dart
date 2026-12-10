@@ -112,19 +112,19 @@ class ExampleInterModuleCommunication implements InterModuleCommunication {
   }
 
   static InterModuleCommunicationResponse<T> _notRegistered<T>() =>
-      InterModuleCommunicationResponse<T>.failure(
+      InterModuleCommunicationResponse<T>.error(
         statusCode: InterModuleStatusCode.notFound,
         errorCode: InterModuleErrorCode.endpointNotRegistered,
       );
 
   static InterModuleCommunicationResponse<T> _missingParameters<T>() =>
-      InterModuleCommunicationResponse<T>.failure(
+      InterModuleCommunicationResponse<T>.error(
         statusCode: InterModuleStatusCode.badRequest,
         errorCode: InterModuleErrorCode.missingRequiredParameters,
       );
 
   static InterModuleCommunicationResponse<T> _internalError<T>() =>
-      InterModuleCommunicationResponse<T>.failure(
+      InterModuleCommunicationResponse<T>.error(
         statusCode: InterModuleStatusCode.internalError,
       );
 }

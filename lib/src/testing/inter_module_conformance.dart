@@ -134,7 +134,7 @@ final class ConformanceCase {
 ///
 /// Built-in: the cases cover data requests (success, missing or null
 /// required parameters, extra parameters, unregistered addresses, provider
-/// failures passed through, handlers that throw or fail), UI requests (the
+/// error responses passed through, handlers that throw or fail), UI requests (the
 /// same rules, answered synchronously), duplicate registration throwing a
 /// [DuplicateEndpointException], separate data and UI registries, and
 /// `isRegistered`.
@@ -411,7 +411,7 @@ Future<ConformanceResult> _c04EmptyStringReachesProvider(
   final checks = _Checks();
   final communication = create();
   final handler = _CountingHandler(
-    const _DataResponse.failure(statusCode: 400, errorCode: 'invalid_id'),
+    const _DataResponse.error(statusCode: 400, errorCode: 'invalid_id'),
   );
   communication.register(
     endpoint: const InterModuleEndpoint(url: _url, requiredParameters: {'id'}),
@@ -530,10 +530,7 @@ Future<ConformanceResult> _c08ProviderNotFoundPassesThrough(
   final checks = _Checks();
   final communication = create();
   final handler = _CountingHandler(
-    const _DataResponse.failure(
-      statusCode: 404,
-      errorCode: 'details_not_found',
-    ),
+    const _DataResponse.error(statusCode: 404, errorCode: 'details_not_found'),
   );
   communication.register(
     endpoint: const InterModuleEndpoint(url: _url),

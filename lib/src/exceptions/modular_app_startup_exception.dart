@@ -40,7 +40,7 @@ enum ModularAppStartupExceptionType {
 /// mistake and startup must stop.
 ///
 /// Use this to tell a broken set of micro apps (two sharing an id or a
-/// stored key, or a route path that breaks a rule) from a failure inside a
+/// stored key, or a route path that breaks a rule) from an exception inside a
 /// micro app's own [MicroApp.initialize], which propagates unchanged.
 ///
 /// This is **not** returned in an [Err] like most Foundations exceptions: it

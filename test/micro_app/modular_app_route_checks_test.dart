@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:foundations/foundations.dart';
 
 import '../support/fakes.dart';
+import '../support/reference_injector.dart';
 import '../support/reference_inter_module_communication.dart';
 import '../support/sample_micro_apps.dart';
 
@@ -62,6 +63,8 @@ Matcher _startupFailure(
 );
 
 void main() {
+  setUp(ReferenceInjector.initForTest);
+
   group('Given a route tree with nested routes and a group', () {
     final tree = <MicroAppRouteNode>[
       _route(

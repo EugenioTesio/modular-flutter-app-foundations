@@ -31,7 +31,7 @@ sealed class NavigationException implements Exception {
 /// Usage from a micro app:
 /// ```dart
 /// switch (await navigator.push('/statements/a1')) {
-///   case Err(failure: RouteNotFoundException(:final path)):
+///   case Err(exception: RouteNotFoundException(:final path)):
 ///     logger.warning('No screen at $path');
 ///   case Ok(:final value):
 ///     handle(value);

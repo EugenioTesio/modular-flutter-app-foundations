@@ -13,7 +13,7 @@ enum LogLevel {
   /// Something unexpected that the application recovered from.
   warning,
 
-  /// Failure the user may notice.
+  /// Error the user may notice.
   error,
 }
 
@@ -99,7 +99,7 @@ extension AppLoggerShortcuts on AppLogger {
   ///
   /// Parameters:
   /// * [message] - What happened, in plain words.
-  /// * [error] - Optional error that caused the failure.
+  /// * [error] - Optional error that caused the exception.
   /// * [stackTrace] - Optional stack trace of [error].
   /// * [context] - Optional structured values; defaults to empty.
   void error(

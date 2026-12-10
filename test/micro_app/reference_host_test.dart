@@ -306,10 +306,10 @@ void main() {
       journal.clear();
 
       // When
-      final failures = await host.dispose();
+      final exceptions = await host.dispose();
 
       // Then
-      expect(failures, isEmpty);
+      expect(exceptions, isEmpty);
       expect(journal, [
         'transfers.dispose',
         'accounts.dispose',
@@ -320,33 +320,36 @@ void main() {
   });
 
   group('Given a micro app whose teardown throws', () {
-    test('When the host is torn down, '
-        'Then the failure is reported and the others still dispose', () async {
-      // Given
-      final journal = <String>[];
-      final logger = RecordingAppLogger();
-      final host = _host([
-        SampleMicroApps.home(journal: journal),
-        SampleAccountsMicroApp(journal: journal, failOnDispose: true),
-        SampleTransfersMicroApp(journal: journal),
-      ], logger: logger);
-      await host.start();
-      journal.clear();
+    test(
+      'When the host is torn down, '
+      'Then the exception is reported and the others still dispose',
+      () async {
+        // Given
+        final journal = <String>[];
+        final logger = RecordingAppLogger();
+        final host = _host([
+          SampleMicroApps.home(journal: journal),
+          SampleAccountsMicroApp(journal: journal, failOnDispose: true),
+          SampleTransfersMicroApp(journal: journal),
+        ], logger: logger);
+        await host.start();
+        journal.clear();
 
-      // When
-      final failures = await host.dispose();
+        // When
+        final exceptions = await host.dispose();
 
-      // Then
-      expect(journal, [
-        'transfers.dispose',
-        'accounts.dispose',
-        'home.dispose',
-      ]);
-      expect(failures.map((failure) => failure.$1), ['accounts']);
-      final error = logger.entries.singleWhere(
-        (entry) => entry.level == LogLevel.error,
-      );
-      expect(error.context, {'microAppId': 'accounts'});
-    });
+        // Then
+        expect(journal, [
+          'transfers.dispose',
+          'accounts.dispose',
+          'home.dispose',
+        ]);
+        expect(exceptions.map((exception) => exception.$1), ['accounts']);
+        final error = logger.entries.singleWhere(
+          (entry) => entry.level == LogLevel.error,
+        );
+        expect(error.context, {'microAppId': 'accounts'});
+      },
+    );
   });
 }

@@ -40,9 +40,9 @@ abstract final class _Values {
     ),
     _EqualityCase(
       'StorageException',
-      StorageException(type: StorageExceptionType.readFailed, key: text('k')),
-      StorageException(type: StorageExceptionType.readFailed, key: text('k')),
-      StorageException(type: StorageExceptionType.writeFailed, key: text('k')),
+      StorageException(type: StorageExceptionType.unreadable, key: text('k')),
+      StorageException(type: StorageExceptionType.unreadable, key: text('k')),
+      StorageException(type: StorageExceptionType.unwritable, key: text('k')),
     ),
     _EqualityCase(
       'RouteNotFoundException',
@@ -107,8 +107,8 @@ abstract final class _Values {
     const RouteCompleted({'id': 'a1'}): 'RouteCompleted({id: a1})',
     const RouteCancelled(): 'RouteCancelled()',
     const RouteNotFoundException('/a'): 'RouteNotFoundException(/a)',
-    const StorageException(type: StorageExceptionType.readFailed, key: 'k'):
-        'StorageException(readFailed, key: k)',
+    const StorageException(type: StorageExceptionType.unreadable, key: 'k'):
+        'StorageException(unreadable, key: k)',
     const DuplicateEndpointException(url: '/a/v1/b', type: EndpointType.data):
         'DuplicateEndpointException: "/a/v1/b" is already registered as a '
         'data endpoint.',
@@ -237,7 +237,7 @@ void main() {
       );
     });
 
-    test('When a response or failure is printed, '
+    test('When a response or exception is printed, '
         'Then it shows the status and whether a body is present', () {
       // When
       final printed = values.skip(1).map((value) => '$value').toList();

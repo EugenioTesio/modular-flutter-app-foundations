@@ -1,6 +1,7 @@
 /// @docImport '../capabilities/app_logger.dart';
 /// @docImport '../capabilities/crash_reporter.dart';
 /// @docImport '../inter_module/inter_module_validator.dart';
+/// @docImport '../micro_app/micro_app.dart';
 /// @docImport '../micro_app/micro_app_context.dart';
 library;
 
@@ -102,7 +103,7 @@ final class UserIdentity {
 /// in; the class is `sealed`, so the switch is checked for exhaustiveness.
 ///
 /// Built-in: the micro app that owns authentication moves the session between
-/// states, and each transition is emitted on [SessionContext.changes]:
+/// states, and Core emits each transition on [SessionContext.changes]:
 ///
 /// ```text
 /// Unauthenticated ──sign-in──► Authenticated(A)
@@ -166,10 +167,19 @@ final class Unauthenticated extends SessionState {
 /// This is **not** writable through this contract: only the micro app that
 /// owns authentication, such as `auth_microapp`, changes the session.
 ///
-/// Built-in: the micro app that owns authentication implements it, and the
-/// host passes that instance to Core, which gives it to every micro app as
-/// its [MicroAppContext.session]. Core never owns the session: it only
-/// delivers it. No state read here ever holds a token.
+/// Built-in: Core implements it and gives the same instance to every micro
+/// app as its [MicroAppContext.session]. The micro app that owns
+/// authentication publishes the session as a stream of [SessionState]s, the
+/// host connects that stream to Core, and Core re-sends each change on
+/// [changes]. Core never owns the session: it only delivers it. No state read
+/// here ever holds a token.
+///
+/// Rules:
+/// * [current] is [Unauthenticated] until the micro app that owns
+///   authentication publishes its first state, such as a session it restored
+///   at startup.
+/// * Listen to [changes] for every later state, rather than reading
+///   [current] only once in [MicroApp.initialize].
 ///
 /// Usage from a micro app:
 /// ```dart

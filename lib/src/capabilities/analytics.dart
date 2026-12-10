@@ -32,7 +32,7 @@ abstract interface class Analytics {
   /// * [properties] - Optional values that describe the event; defaults to
   ///   empty.
   ///
-  /// Never fails toward the caller: a vendor failure is handled inside the
+  /// Never fails toward the caller: a vendor exception is handled inside the
   /// implementation.
   Future<void> logEvent(
     String name, {
