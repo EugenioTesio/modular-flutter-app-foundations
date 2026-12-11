@@ -6,9 +6,9 @@ library;
 /// Constants for the four statuses an [InterModuleCommunicationResponse] can
 /// carry.
 ///
-/// Use this when a provider builds a failure or a consumer branches on the
-/// outcome of a call. A consumer treats any status outside 200–299 as a
-/// failure, and tells failures apart with
+/// Use this when a provider builds an error response or a consumer branches on the
+/// outcome of a call. A consumer treats any status outside 200–299 as an
+/// error, and tells errors apart with
 /// [InterModuleCommunicationResponse.errorCode].
 ///
 /// This is **not** an HTTP status: the values borrow HTTP's meaning, but they
@@ -67,7 +67,7 @@ abstract final class InterModuleStatusCode {
 /// Usage from a provider:
 /// ```dart
 /// if (session.current is Unauthenticated) {
-///   return const InterModuleCommunicationResponse.failure(
+///   return const InterModuleCommunicationResponse.error(
 ///     statusCode: InterModuleStatusCode.badRequest,
 ///     errorCode: InterModuleErrorCode.unauthenticated,
 ///   );

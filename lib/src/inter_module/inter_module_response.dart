@@ -30,7 +30,7 @@ import 'inter_module_status.dart';
 /// ) async {
 ///   final id = parameters['id'];
 ///   if (id is! String || id.isEmpty) {
-///     return const InterModuleCommunicationResponse.failure(
+///     return const InterModuleCommunicationResponse.error(
 ///       statusCode: InterModuleStatusCode.badRequest,
 ///       errorCode: 'invalid_id',
 ///     );
@@ -53,13 +53,13 @@ final class InterModuleCommunicationResponse<T> {
   /// Creates a response with any status.
   ///
   /// Prefer [InterModuleCommunicationResponse.success] and
-  /// [InterModuleCommunicationResponse.failure], which keep the fields
+  /// [InterModuleCommunicationResponse.error], which keep the fields
   /// consistent.
   ///
   /// Parameters:
   /// * [statusCode] - The outcome status, normally one of the
   ///   [InterModuleStatusCode] values.
-  /// * [data] - Optional result map or UI element; `null` on failures.
+  /// * [data] - Optional result map or UI element; `null` on errors.
   /// * [errorCode] - Optional machine-readable reason; `null` on success.
   const InterModuleCommunicationResponse({
     required this.statusCode,
@@ -76,20 +76,20 @@ final class InterModuleCommunicationResponse<T> {
     : statusCode = InterModuleStatusCode.ok,
       errorCode = null;
 
-  /// Creates a failure response with no data.
+  /// Creates an error response with no data.
   ///
   /// Parameters:
-  /// * [statusCode] - The failure status, outside 200–299; an assertion
+  /// * [statusCode] - The error status, outside 200–299; an assertion
   ///   checks it in debug builds.
   /// * [errorCode] - Optional machine-readable reason, such as one of the
   ///   [InterModuleErrorCode] values or a provider's own code.
-  const InterModuleCommunicationResponse.failure({
+  const InterModuleCommunicationResponse.error({
     required this.statusCode,
     this.errorCode,
   }) : data = null,
        assert(
          statusCode < 200 || statusCode >= 300,
-         'A failure response needs a status outside 200–299.',
+         'An error response needs a status outside 200–299.',
        );
 
   /// Outcome status, normally one of the [InterModuleStatusCode] values.
@@ -101,16 +101,16 @@ final class InterModuleCommunicationResponse<T> {
   /// [InterModuleValidator.isValidPayload]).
   final T? data;
 
-  /// Optional machine-readable reason for a failure; `null` on success.
+  /// Optional machine-readable reason for an error; `null` on success.
   ///
-  /// On failures the implementation produces it is one of the
+  /// On errors the implementation produces it is one of the
   /// [InterModuleErrorCode] values. Providers may use codes of their own.
   final String? errorCode;
 
   /// Whether [statusCode] is between 200 and 299.
   ///
-  /// Any other status, including one the contract does not list, is a
-  /// failure.
+  /// Any other status, including one the contract does not list, is an
+  /// error.
   bool get isSuccess => statusCode >= 200 && statusCode < 300;
 
   /// Returns a description with the status and the error code, but not

@@ -23,17 +23,21 @@ final class TransfersMicroApp implements MicroApp {
 
   late final MicroAppContext _context;
 
+  /// Transfers' id, also the name its context is registered under.
+  static const microAppId = 'transfers';
+
   /// Path of Transfers' screen.
   static const path = '/transfers';
 
   @override
-  String get id => 'transfers';
+  String get id => microAppId;
 
   @override
   Set<String> get storedKeys => const {};
 
   @override
-  Future<void> initialize(MicroAppContext context) async => _context = context;
+  Future<void> initialize() async =>
+      _context = Injector.I.get<MicroAppContext>(instanceName: microAppId)!;
 
   @override
   List<MicroAppRouteNode> get routes => [

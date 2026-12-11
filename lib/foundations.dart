@@ -17,9 +17,15 @@
 ///   so any host integrates any micro app the same way, and
 ///   [ModularAppContainer], which runs that integration for a host, with
 ///   the host's own declarations in a [ModularAppHost].
+/// * **Dependency injection**: [InjectorAbstraction], reached as
+///   `Injector.I` through the [Injector] access point, where each micro app finds its
+///   [MicroAppContext] and capabilities under its id and registers its own
+///   types.
 /// * **Outcomes and exceptions**: [Result] with [Ok] and [Err], and the
 ///   exceptions [ApiException], [StorageException], [NavigationException],
-///   [DuplicateEndpointException], and [ModularAppStartupException].
+///   [DuplicateEndpointException], [ModularAppStartupException],
+///   [InjectorNotInitializedException], and
+///   [InjectorAlreadyInitializedException].
 /// * **The unified design system**, re-exported unchanged, with multi-brand
 ///   theming:
 ///   * Brands are data. [DsW3cBrandParser] reads a [DsBrand] from a brand
@@ -40,11 +46,13 @@
 ///   [StateAdapter]; micro apps never construct one.
 ///
 /// This is **not** an implementation: every contract is an interface that
-/// Core implements.
+/// Core implements, and [Injector] only holds the injector Core initializes.
 ///
-/// Built-in: Core gives each micro app its own instances through its context.
-/// There are no global instances, so tests replace any contract with a
-/// hand-written fake.
+/// Built-in: Core initializes its injector as `Injector.I` and registers each
+/// micro app's context and capabilities under the micro app's id. That
+/// injector is the only global; tests initialize their own with
+/// [Injector.init] and replace any contract with a hand-written
+/// fake.
 ///
 /// Usage from a micro app:
 /// ```dart
@@ -60,8 +68,8 @@
 ///     switch (await apiClient.get('/accounts')) {
 ///       case Ok(:final value):
 ///         return value.body! as List<Object?>;
-///       case Err(:final failure):
-///         logger.warning('Accounts unavailable', error: failure);
+///       case Err(:final exception):
+///         logger.warning('Accounts unavailable', error: exception);
 ///         return const [];
 ///     }
 ///   }
@@ -85,6 +93,10 @@
 /// @docImport 'src/common/result.dart';
 /// @docImport 'src/exceptions/api_exception.dart';
 /// @docImport 'src/exceptions/duplicate_endpoint_exception.dart';
+/// @docImport 'src/exceptions/injector_already_initialized_exception.dart';
+/// @docImport 'src/exceptions/injector_not_initialized_exception.dart';
+/// @docImport 'src/injection/injector.dart';
+/// @docImport 'src/injection/injector_abstraction.dart';
 /// @docImport 'src/exceptions/modular_app_startup_exception.dart';
 /// @docImport 'src/exceptions/navigation_exception.dart';
 /// @docImport 'src/exceptions/storage_exception.dart';
@@ -118,9 +130,13 @@ export 'src/capabilities/session_context.dart';
 export 'src/common/result.dart';
 export 'src/exceptions/api_exception.dart';
 export 'src/exceptions/duplicate_endpoint_exception.dart';
+export 'src/exceptions/injector_already_initialized_exception.dart';
+export 'src/exceptions/injector_not_initialized_exception.dart';
 export 'src/exceptions/modular_app_startup_exception.dart';
 export 'src/exceptions/navigation_exception.dart';
 export 'src/exceptions/storage_exception.dart';
+export 'src/injection/injector.dart';
+export 'src/injection/injector_abstraction.dart';
 export 'src/inter_module/endpoint_provider.dart';
 export 'src/inter_module/inter_module_communication.dart';
 export 'src/inter_module/inter_module_endpoint.dart';

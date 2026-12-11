@@ -7,14 +7,14 @@ library;
 import 'package:flutter/foundation.dart';
 
 /// Outcome of an operation that can fail in an expected way: an [Ok] holding
-/// a value of type [T], or an [Err] holding a failure of type [F].
+/// a value of type [T], or an [Err] holding an exception of type [E].
 ///
 /// Use this to handle the result of [ApiClient], [KeyValueStore], and
 /// [AppNavigator] calls. Because the class is `sealed`, a `switch` over a
-/// result is checked for exhaustiveness by the compiler, so no failure is
+/// result is checked for exhaustiveness by the compiler, so no exception is
 /// forgotten.
 ///
-/// This is **not** thrown: expected failures, such as a timeout or an unknown
+/// This is **not** thrown: expected exceptions, such as a timeout or an unknown
 /// route, are values in the signature. Only programming mistakes throw.
 ///
 /// Usage from a micro app:
@@ -22,19 +22,19 @@ import 'package:flutter/foundation.dart';
 /// switch (await apiClient.get('/accounts/summary')) {
 ///   case Ok(:final value):
 ///     show(value.body);
-///   case Err(failure: ApiException(type: ApiExceptionType.unauthorized)):
+///   case Err(exception: ApiException(type: ApiExceptionType.unauthorized)):
 ///     askToSignIn();
-///   case Err(:final failure):
-///     showError(failure.type);
+///   case Err(:final exception):
+///     showError(exception.type);
 /// }
 /// ```
 @immutable
-sealed class Result<T, F> {
+sealed class Result<T, E> {
   const Result();
 }
 
 /// Successful [Result] holding the [value] the operation produced.
-final class Ok<T, F> extends Result<T, F> {
+final class Ok<T, E> extends Result<T, E> {
   /// Creates a successful result.
   ///
   /// Parameters:
@@ -45,7 +45,7 @@ final class Ok<T, F> extends Result<T, F> {
   final T value;
 
   @override
-  bool operator ==(Object other) => other is Ok<T, F> && other.value == value;
+  bool operator ==(Object other) => other is Ok<T, E> && other.value == value;
 
   @override
   int get hashCode => Object.hash(Ok, value);
@@ -54,25 +54,25 @@ final class Ok<T, F> extends Result<T, F> {
   String toString() => 'Ok($value)';
 }
 
-/// Failed [Result] holding the [failure] that explains why.
-final class Err<T, F> extends Result<T, F> {
+/// Failed [Result] holding the [exception] that explains why.
+final class Err<T, E> extends Result<T, E> {
   /// Creates a failed result.
   ///
   /// Parameters:
-  /// * [failure] - The reason the operation failed, usually one of the
+  /// * [exception] - The reason the operation failed, usually one of the
   ///   Foundations exceptions, such as an [ApiException].
-  const Err(this.failure);
+  const Err(this.exception);
 
   /// Reason the operation failed, usually one of the Foundations exceptions.
-  final F failure;
+  final E exception;
 
   @override
   bool operator ==(Object other) =>
-      other is Err<T, F> && other.failure == failure;
+      other is Err<T, E> && other.exception == exception;
 
   @override
-  int get hashCode => Object.hash(Err, failure);
+  int get hashCode => Object.hash(Err, exception);
 
   @override
-  String toString() => 'Err($failure)';
+  String toString() => 'Err($exception)';
 }

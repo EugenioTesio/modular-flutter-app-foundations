@@ -3,9 +3,11 @@
 // host code specific to it. ModularAppContainer runs steps 1–5 and 7; this
 // host adds the fakes for the contexts and the router (step 6).
 import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:foundations/foundations.dart';
 
 import 'fakes.dart';
+import 'reference_injector.dart';
 import 'reference_inter_module_communication.dart';
 import 'reference_router.dart';
 
@@ -54,7 +56,7 @@ final class ReferenceHostServices {
   /// Crash reporting.
   final CrashReporter crashReporter;
 
-  /// Diagnostic logging; teardown failures are reported here.
+  /// Diagnostic logging; teardown exceptions are reported here.
   final AppLogger logger;
 
   /// Feature flags.
@@ -153,11 +155,21 @@ final class ReferenceHost {
   /// The router. Built in step 6.
   ReferenceRouter? router;
 
+  /// The injector initialized as `Injector.I` while the host runs.
+  final ReferenceInjector injector = ReferenceInjector();
+
+  InjectorInstance? _instance;
+
   /// Runs steps 1–6.
   ///
   /// Throws a [ModularAppStartupException] for a duplicate id, stored key,
   /// or route path, and lets a [DuplicateEndpointException] through.
   Future<void> start() async {
+    // The injector the micro apps reach as Injector.I, released when the
+    // test ends even if startup throws.
+    _instance = Injector.init(injector);
+    addTearDown(_releaseInjector);
+
     // Steps 1–5: the container.
     await container.bootstrap(
       communication: services.communication,
@@ -180,16 +192,26 @@ final class ReferenceHost {
   /// Runs step 7: disposes the initialized micro apps in reverse order, then
   /// the router.
   ///
-  /// A failure is logged as an error and returned, and the remaining micro
+  /// An exception is logged as an error and returned, and the remaining micro
   /// apps are still disposed. Calling it again does nothing.
   Future<List<(String, Object)>> dispose() async {
-    final failures = await container.dispose();
+    final exceptions = await container.dispose();
     // Teardown may run twice (for example a test and its tearDown).
     final built = router;
     router = null;
     navigator.target = null;
     await built?.dispose();
-    return failures;
+    await _releaseInjector();
+    return exceptions;
+  }
+
+  // Removes the initialized injector and its registrations, once.
+  Future<void> _releaseInjector() async {
+    final instance = _instance;
+    if (instance == null) return;
+    _instance = null;
+    instance.dispose();
+    await injector.reset();
   }
 
   // Step 2: one context per micro app, with storage limited to its keys.

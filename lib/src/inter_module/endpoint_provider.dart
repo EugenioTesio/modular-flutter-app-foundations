@@ -46,7 +46,7 @@ import 'inter_module_response.dart';
 ///   ) async {
 ///     final account = await _repository.find(parameters['id']! as String);
 ///     if (account == null) {
-///       return const InterModuleCommunicationResponse.failure(
+///       return const InterModuleCommunicationResponse.error(
 ///         statusCode: InterModuleStatusCode.notFound,
 ///         errorCode: 'account_not_found',
 ///       );
@@ -81,7 +81,7 @@ abstract interface class DataEndpointProvider {
   ///   required to send.
   ///
   /// Returns a success whose data follows the payload rule (see
-  /// [InterModuleValidator.isValidPayload]), or a failure. If it throws, the
+  /// [InterModuleValidator.isValidPayload]), or an error response. If it throws, the
   /// consumer receives [InterModuleStatusCode.internalError] without the
   /// exception's details.
   Future<InterModuleCommunicationResponse<Map<String, Object?>>> handle(

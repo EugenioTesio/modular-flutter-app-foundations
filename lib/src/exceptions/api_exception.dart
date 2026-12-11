@@ -18,7 +18,7 @@ import 'package:flutter/foundation.dart';
 ///
 /// | Condition                                                      | Type               |
 /// |----------------------------------------------------------------|--------------------|
-/// | No connection or DNS failure                                   | [noConnectivity]   |
+/// | No connection or DNS error                                     | [noConnectivity]   |
 /// | The deadline was exceeded                                      | [timeout]          |
 /// | The TLS handshake failed or the certificate was rejected       | [badCertificate]   |
 /// | HTTP 401                                                       | [unauthorized]     |
@@ -84,11 +84,11 @@ enum ApiExceptionType {
 /// switch (await apiClient.post('/transfers', body: transfer.toJson())) {
 ///   case Ok(:final value):
 ///     showReceipt(value.body);
-///   case Err(failure: ApiException(type: ApiExceptionType.unauthorized)):
+///   case Err(exception: ApiException(type: ApiExceptionType.unauthorized)):
 ///     askToSignIn();
-///   case Err(failure: ApiException(type: ApiExceptionType.clientError, :final body)):
+///   case Err(exception: ApiException(type: ApiExceptionType.clientError, :final body)):
 ///     showValidationErrors(body);
-///   case Err(failure: ApiException(:final type)):
+///   case Err(exception: ApiException(:final type)):
 ///     showRetry(type);
 /// }
 /// ```
@@ -97,12 +97,12 @@ final class ApiException implements Exception {
   /// Creates an API exception.
   ///
   /// Parameters:
-  /// * [type] - The category of the failure.
+  /// * [type] - The category of the exception.
   /// * [statusCode] - Optional HTTP status, when the backend answered.
   /// * [body] - Optional decoded error body, when the backend sent one.
   const ApiException({required this.type, this.statusCode, this.body});
 
-  /// Category of the failure.
+  /// Category of the exception.
   final ApiExceptionType type;
 
   /// Optional HTTP status code, present when the backend answered.
@@ -128,7 +128,7 @@ final class ApiException implements Exception {
   int get hashCode => Object.hash(type, statusCode, body);
 
   /// Returns a description with the type and the status, but not the body,
-  /// so printing a failure never leaks personal data.
+  /// so printing an exception never leaks personal data.
   @override
   String toString() =>
       'ApiException(${type.name}, statusCode: $statusCode, '

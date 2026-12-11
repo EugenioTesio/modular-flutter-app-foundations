@@ -6,19 +6,32 @@ without importing each other, use platform capabilities without depending on
 a vendor, and plug into any host the same way.
 
 Foundations contains contracts, plus `ModularAppContainer`, which starts a
-host's micro apps. Core implements the contracts and gives each micro app its
-own instances through a `MicroAppContext`. There are no global instances, so a
-test can replace any contract with a hand-written fake.
+host's micro apps, and `Injector`, the one access point to dependencies.
+Foundations implements none of its contracts: every implementation lives in
+Core. Core implements the contracts, initializes its injector as `Injector.I`, and registers
+each micro app's `MicroAppContext` and each of its capabilities under the
+micro app's id. That injector is the only global, so a test initializes its own
+and replaces any contract with a hand-written fake.
+
+```dart
+// Anywhere in the Accounts micro app; both are the same instance.
+final analytics = Injector.I
+    .get<MicroAppContext>(instanceName: AccountsMicroApp.microAppId)!
+    .analytics;
+final sameAnalytics =
+    Injector.I.get<Analytics>(instanceName: AccountsMicroApp.microAppId)!;
+```
 
 Foundations also delivers two first-party packages, re-exported unchanged:
 
-- `design_system`: tokens, themes, and accessible components, from its own
-  repository,
+- `design_system` **0.4.0**: tokens, themes, and accessible components, from
+  its own repository,
   [`modular-flutter-app-design-system`](https://github.com/EugenioTesio/modular-flutter-app-design-system).
-- `switchable_state`: the state-management contract. The host chooses the
-  adapter.
+- `switchable_state` **0.2.0**: the state-management contract. The host
+  chooses the adapter, which must be a 0.2 adapter.
 
-`CHANGELOG.md` states which version of each package a release delivers.
+These are the versions that Foundations 0.5.0 delivers. `CHANGELOG.md` states
+which version of each package every release delivers.
 
 ## Entry points
 
@@ -38,7 +51,7 @@ dependencies:
   foundations:
     git:
       url: https://github.com/EugenioTesio/modular-flutter-app-foundations.git
-      ref: v0.1.0
+      ref: v0.5.0
 ```
 
 Do not add `design_system` or `switchable_state` yourself. Pub resolves them
@@ -76,7 +89,7 @@ final class AccountsBalanceProvider implements DataEndpointProvider {
   ) async {
     final accountId = parameters['accountId'];
     if (accountId is! String || accountId.isEmpty) {
-      return const InterModuleCommunicationResponse.failure(
+      return const InterModuleCommunicationResponse.error(
         statusCode: InterModuleStatusCode.badRequest,
         errorCode: 'invalid_account_id',
       );
@@ -90,13 +103,13 @@ final class AccountsBalanceProvider implements DataEndpointProvider {
           'available': body['available'],
           'currency': body['currency'],
         });
-      case Err(failure: ApiException(statusCode: 404)):
-        return const InterModuleCommunicationResponse.failure(
+      case Err(exception: ApiException(statusCode: 404)):
+        return const InterModuleCommunicationResponse.error(
           statusCode: InterModuleStatusCode.notFound,
           errorCode: 'account_not_found',
         );
       case Err():
-        return const InterModuleCommunicationResponse.failure(
+        return const InterModuleCommunicationResponse.error(
           statusCode: InterModuleStatusCode.internalError,
         );
     }
@@ -112,17 +125,26 @@ the micro apps. A micro app never registers endpoints any other way.
 ```dart
 // accounts/lib/accounts.dart
 final class AccountsMicroApp implements MicroApp {
-  late final MicroAppContext _context;
+  static const microAppId = 'accounts';
 
   @override
-  String get id => 'accounts';
+  String get id => microAppId;
 
   @override
-  Future<void> initialize(MicroAppContext context) async => _context = context;
+  Future<void> initialize() async {
+    // Register the micro app's own types next to Core's capabilities.
+    Injector.I.registerLazySingleton<AccountsRepository>(
+      () => AccountsRepository(
+        apiClient: Injector.I.get<ApiClient>(instanceName: microAppId)!,
+      ),
+    );
+  }
 
   @override
   List<DataEndpointProvider> get dataEndpoints => [
-    AccountsBalanceProvider(apiClient: _context.apiClient),
+    AccountsBalanceProvider(
+      apiClient: Injector.I.get<ApiClient>(instanceName: microAppId)!,
+    ),
   ];
 
   // storedKeys, routes, widgetEndpoints, localizationsDelegates, dispose …
@@ -161,7 +183,8 @@ Future<String> describeSource(
 }
 ```
 
-Transfers gets `communication` from its own `MicroAppContext`.
+Transfers reads `communication` from `Injector.I` under its own id, either
+on its own or from its `MicroAppContext`.
 
 ### 4. Handle every outcome
 
@@ -206,7 +229,8 @@ example, or any other host. It's the counterpart of `AppShellContainer` in
 When you call `bootstrap`, the container:
 
 1. Checks that micro app ids and stored keys are unique.
-2. Builds each micro app's context with your factory.
+2. Builds each micro app's context with your factory, and registers it and
+   each of its capabilities in `Injector.I` under the micro app's id.
 3. Initializes the micro apps in list order.
 4. Checks the route trees, yours and theirs, without changing them.
 5. Registers every endpoint provider at once.
@@ -233,6 +257,8 @@ final container = ModularAppContainer(
     dataEndpoints: [AppVersionProvider(appInfo)], // /app/v1/version
   ),
 );
+// The host initializes an injector first; Core initializes one over get_it.
+final instance = Injector.init(hostInjector);
 await container.bootstrap(
   communication: communication,
   // Shared services, a crash reporter that adds the micro app's id, and
@@ -253,8 +279,11 @@ runApp(MaterialApp.router(
   localizationsDelegates: container.localizationsDelegates,
 ));
 
-// On teardown: disposes in reverse order and returns any failures.
+// On teardown: disposes in reverse order and returns any exceptions, then
+// empties Injector.I and removes the registrations.
 await container.dispose();
+instance.dispose();
+await hostInjector.reset();
 ```
 
 The container also offers these:
@@ -273,7 +302,27 @@ host route inside a micro app's paths, or a second `bootstrap`. Its message name
 every culprit.
 
 A micro app whose `initialize` fails is logged and reported, and the error is
-rethrown.
+rethrown. `bootstrap` without an initialized injector throws an
+`InjectorNotInitializedException`, and initializing a second injector throws an
+`InjectorAlreadyInitializedException`, so only one host runs per isolate.
+
+## The session
+
+Foundations defines only `SessionContext`, the read-only session every micro
+app reads as `MicroAppContext.session`, or as `SessionContext` in
+`Injector.I` under its id. Core implements it, but never owns
+the session: it only delivers it.
+
+The micro app that owns authentication, such as `auth_microapp`, signs the
+user in and out, keeps the tokens, and publishes the session as a stream of
+`SessionState`s. Its own types, such as the access token and the refresh
+contract, live in that micro app, not in Foundations.
+
+The host connects that stream to Core, which re-sends each change through
+`SessionContext`. Until the first state arrives, the session is
+`Unauthenticated`. The App Shell, and each micro app's example project that
+needs sign-in, connect the auth micro app through `core_kit`, a package in its
+own repository that depends on Core and the auth micro app.
 
 ## Inclusion rules
 
@@ -293,9 +342,12 @@ surface stays small. A change is rejected when it adds any of the following:
   (general and secure), navigation, session, and device permissions. Adding
   one needs a specification change first.
 - **Implementations, vendor types, global state, or new runtime
-  dependencies.** The one concrete class is `ModularAppContainer`, which
-  implements no capability. The runtime dependencies are `flutter`,
-  `design_system`, and `switchable_state`.
+  dependencies.** Every implementation of a contract lives in Core, including
+  the injector, `InjectorImpl`. Foundations' concrete classes are value types,
+  exceptions, `ModularAppContainer`, and the `Injector` access point, and none
+  of them implements a contract (`test/architecture/no_implementations_test.dart`).
+  The one global is the injector a host initializes as `Injector.I`. The runtime dependencies are
+  `flutter`, `design_system`, and `switchable_state`.
 
 ## Versioning and deprecation
 

@@ -48,14 +48,14 @@ class SampleMicroApp implements MicroApp {
 
   MicroAppContext? _context;
 
-  /// The context received in [initialize].
+  /// The context read from `Injector.I` in [initialize].
   MicroAppContext get context =>
       _context ?? (throw StateError('$id was read before initialize.'));
 
   @override
-  Future<void> initialize(MicroAppContext context) async {
+  Future<void> initialize() async {
     if (_context != null) throw StateError('$id initialized twice.');
-    _context = context;
+    _context = Injector.I.get<MicroAppContext>(instanceName: id)!;
     journal.add('$id.initialize');
   }
 
@@ -182,7 +182,7 @@ final class AccountsBalanceProvider implements DataEndpointProvider {
   ) async {
     final accountId = parameters['accountId'];
     if (accountId is! String || accountId.isEmpty) {
-      return const InterModuleCommunicationResponse.failure(
+      return const InterModuleCommunicationResponse.error(
         statusCode: InterModuleStatusCode.badRequest,
         errorCode: 'invalid_account_id',
       );
@@ -193,16 +193,16 @@ final class AccountsBalanceProvider implements DataEndpointProvider {
         'balance': value.body,
       }),
       Err(
-        failure: ApiException(
+        exception: ApiException(
           type: ApiExceptionType.clientError,
           statusCode: 404,
         ),
       ) =>
-        const InterModuleCommunicationResponse.failure(
+        const InterModuleCommunicationResponse.error(
           statusCode: InterModuleStatusCode.notFound,
           errorCode: 'account_not_found',
         ),
-      Err() => const InterModuleCommunicationResponse.failure(
+      Err() => const InterModuleCommunicationResponse.error(
         statusCode: InterModuleStatusCode.internalError,
         errorCode: 'balance_unavailable',
       ),
@@ -228,7 +228,7 @@ final class AccountsBalanceCardProvider implements WidgetEndpointProvider {
   ) {
     final accountId = parameters['accountId'];
     if (accountId is! String || accountId.isEmpty) {
-      return const InterModuleCommunicationResponse.failure(
+      return const InterModuleCommunicationResponse.error(
         statusCode: InterModuleStatusCode.badRequest,
         errorCode: 'invalid_account_id',
       );
@@ -289,7 +289,7 @@ final class TransfersDraftCountProvider implements DataEndpointProvider {
     Ok(:final value) => InterModuleCommunicationResponse.success({
       'count': value ? 1 : 0,
     }),
-    Err() => const InterModuleCommunicationResponse.failure(
+    Err() => const InterModuleCommunicationResponse.error(
       statusCode: InterModuleStatusCode.internalError,
       errorCode: 'storage_unavailable',
     ),

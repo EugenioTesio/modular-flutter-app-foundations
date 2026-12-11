@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:foundations/foundations.dart';
 
 import '../support/fakes.dart';
+import '../support/reference_injector.dart';
 import '../support/reference_inter_module_communication.dart';
 import '../support/sample_micro_apps.dart';
 
@@ -15,7 +16,7 @@ final class _FailingMicroApp extends SampleMicroApp {
   _FailingMicroApp({required super.id, super.journal});
 
   @override
-  Future<void> initialize(MicroAppContext context) async {
+  Future<void> initialize() async {
     journal.add('$id.initialize');
     throw StateError('$id could not start');
   }
@@ -92,8 +93,10 @@ void main() {
   late ReferenceInterModuleCommunication communication;
   late RecordingAppLogger logger;
   late RecordingCrashReporter crashReporter;
+  late ReferenceInjector injector;
 
   setUp(() {
+    injector = ReferenceInjector.initForTest();
     communication = ReferenceInterModuleCommunication();
     logger = RecordingAppLogger();
     crashReporter = RecordingCrashReporter();
@@ -159,6 +162,26 @@ void main() {
         accounts.context.communication,
         same(transfers.context.communication),
       );
+    });
+
+    test('When it bootstraps, Then each context and its capabilities are in '
+        'Injector.I under the micro app id, the same instances', () {
+      // Given: the bootstrapped container.
+      final context = container.contexts['accounts']!;
+
+      // When
+      final registered = Injector.I.get<MicroAppContext>(
+        instanceName: 'accounts',
+      );
+      final analytics = Injector.I.get<Analytics>(instanceName: 'accounts');
+      final store = Injector.I.get<KeyValueStore>(instanceName: 'transfers');
+
+      // Then
+      expect(registered, same(context));
+      expect(registered, same(accounts.context));
+      expect(analytics, same(context.analytics));
+      expect(store, same(transfers.context.keyValueStore));
+      expect(injector.get<KeyValueStore>(), isNull);
     });
 
     test('When the routes are read by micro app, '
@@ -314,11 +337,11 @@ void main() {
       journal.clear();
 
       // When
-      final failures = await container.dispose();
+      final exceptions = await container.dispose();
       final again = await container.dispose();
 
       // Then
-      expect(failures, isEmpty);
+      expect(exceptions, isEmpty);
       expect(again, isEmpty);
       expect(journal, [
         'transfers.dispose',
@@ -636,7 +659,7 @@ void main() {
 
   group('Given a micro app whose initialize throws', () {
     test('When the container bootstraps, '
-        'Then the failure is reported and rethrown, '
+        'Then the exception is reported and rethrown, '
         'and dispose releases only the initialized micro apps', () async {
       // Given
       final journal = <String>[];
@@ -665,36 +688,39 @@ void main() {
   });
 
   group('Given a micro app whose teardown throws', () {
-    test('When the container is disposed, '
-        'Then the failure is reported and the others still dispose', () async {
-      // Given
-      final journal = <String>[];
-      final container = ModularAppContainer(
-        microApps: [
-          SampleMicroApps.home(journal: journal),
-          SampleAccountsMicroApp(journal: journal, failOnDispose: true),
-          SampleTransfersMicroApp(journal: journal),
-        ],
-      );
-      await bootstrap(container);
-      journal.clear();
+    test(
+      'When the container is disposed, '
+      'Then the exception is reported and the others still dispose',
+      () async {
+        // Given
+        final journal = <String>[];
+        final container = ModularAppContainer(
+          microApps: [
+            SampleMicroApps.home(journal: journal),
+            SampleAccountsMicroApp(journal: journal, failOnDispose: true),
+            SampleTransfersMicroApp(journal: journal),
+          ],
+        );
+        await bootstrap(container);
+        journal.clear();
 
-      // When
-      final failures = await container.dispose();
+        // When
+        final exceptions = await container.dispose();
 
-      // Then
-      expect(journal, [
-        'transfers.dispose',
-        'accounts.dispose',
-        'home.dispose',
-      ]);
-      expect(failures.map((failure) => failure.$1), ['accounts']);
-      final error = logger.entries.singleWhere(
-        (entry) => entry.level == LogLevel.error,
-      );
-      expect(error.context, {'microAppId': 'accounts'});
-      expect(crashReporter.errors.single.$2, 'Micro app failed to dispose');
-    });
+        // Then
+        expect(journal, [
+          'transfers.dispose',
+          'accounts.dispose',
+          'home.dispose',
+        ]);
+        expect(exceptions.map((exception) => exception.$1), ['accounts']);
+        final error = logger.entries.singleWhere(
+          (entry) => entry.level == LogLevel.error,
+        );
+        expect(error.context, {'microAppId': 'accounts'});
+        expect(crashReporter.errors.single.$2, 'Micro app failed to dispose');
+      },
+    );
   });
 
   group('Given micro apps that declare their own delegates', () {

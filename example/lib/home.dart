@@ -6,16 +6,20 @@ import 'package:foundations/foundations.dart';
 /// for them through its context's communication. It never imports another
 /// module.
 final class HomeMicroApp implements MicroApp {
+  /// Home's id, also the name its context is registered under.
+  static const microAppId = 'home';
+
   late final MicroAppContext _context;
 
   @override
-  String get id => 'home';
+  String get id => microAppId;
 
   @override
   Set<String> get storedKeys => const {};
 
   @override
-  Future<void> initialize(MicroAppContext context) async => _context = context;
+  Future<void> initialize() async =>
+      _context = Injector.I.get<MicroAppContext>(instanceName: microAppId)!;
 
   @override
   List<MicroAppRouteNode> get routes => [
@@ -99,7 +103,7 @@ class HomeScreen extends StatelessWidget {
 ///
 /// It asks for [endpoint]'s widget synchronously; the widget loads its own
 /// data after it is placed. It shows [notInstalled] when no micro app
-/// provides the endpoint, and [failed] for any other failure.
+/// provides the endpoint, and [failed] for any other exception.
 class HomeWidgetSlot extends StatelessWidget {
   /// Creates a slot.
   const HomeWidgetSlot({

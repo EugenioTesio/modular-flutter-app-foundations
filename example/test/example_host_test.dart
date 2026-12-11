@@ -42,8 +42,8 @@ final class _RecordingMicroApp implements MicroApp {
   MicroAppContext? context;
 
   @override
-  Future<void> initialize(MicroAppContext context) async =>
-      this.context = context;
+  Future<void> initialize() async =>
+      context = Injector.I.get<MicroAppContext>(instanceName: id);
 
   @override
   List<LocalizationsDelegate<Object?>> get localizationsDelegates => const [];
@@ -386,23 +386,23 @@ void main() {
     'Given three started micro apps, the middle one failing to dispose',
     () {
       test('When the host is disposed, Then it disposes all three in reverse '
-          'order and reports the failure', () async {
+          'order and reports the exception', () async {
         // Given
         final disposed = <String>[];
-        final failure = StateError('still listening');
+        final exception = StateError('still listening');
         final host = _host([
           _RecordingMicroApp('a', disposed: disposed),
-          _RecordingMicroApp('b', disposed: disposed, disposeError: failure),
+          _RecordingMicroApp('b', disposed: disposed, disposeError: exception),
           _RecordingMicroApp('c', disposed: disposed),
         ]);
         await host.start();
 
         // When
-        final failures = await host.dispose();
+        final exceptions = await host.dispose();
 
         // Then
         expect(disposed, ['c', 'b', 'a']);
-        expect(failures, [('b', failure)]);
+        expect(exceptions, [('b', exception)]);
       });
     },
   );

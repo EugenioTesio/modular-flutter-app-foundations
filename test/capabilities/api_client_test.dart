@@ -5,7 +5,7 @@ import 'package:foundations/foundations.dart';
 
 import '../support/fakes.dart';
 
-/// Matches every failure type without a default branch, so adding a type
+/// Matches every exception type without a default branch, so adding a type
 /// breaks compilation here.
 String describeFailure(ApiExceptionType type) => switch (type) {
   ApiExceptionType.noConnectivity => 'offline',
@@ -195,14 +195,14 @@ void main() {
     });
   });
 
-  group('Given a client error failure with a status and a body', () {
-    const failure = ApiException(
+  group('Given a client error exception with a status and a body', () {
+    const exception = ApiException(
       type: ApiExceptionType.clientError,
       statusCode: 422,
       body: {'field': 'amount'},
     );
 
-    test('When it is compared with an equal failure, '
+    test('When it is compared with an equal exception, '
         'Then they are equal and keep the status and body', () {
       // Given
       const same = ApiException(
@@ -212,13 +212,13 @@ void main() {
       );
 
       // When
-      final equal = failure == same;
+      final equal = exception == same;
 
       // Then
       expect(equal, isTrue);
-      expect(failure.hashCode, same.hashCode);
-      expect(failure.type, ApiExceptionType.clientError);
-      expect(failure.statusCode, 422);
+      expect(exception.hashCode, same.hashCode);
+      expect(exception.type, ApiExceptionType.clientError);
+      expect(exception.statusCode, 422);
     });
   });
 

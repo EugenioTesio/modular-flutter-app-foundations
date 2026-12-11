@@ -6,7 +6,7 @@ import 'package:foundations/foundations.dart';
 /// `Result` breaks compilation here.
 String describe(Result<int, String> result) => switch (result) {
   Ok(:final value) => 'ok:$value',
-  Err(:final failure) => 'err:$failure',
+  Err(:final exception) => 'err:$exception',
 };
 
 void main() {
@@ -27,7 +27,7 @@ void main() {
     const Result<int, String> result = Err('timeout');
 
     test('When it is matched exhaustively, '
-        'Then the Err branch receives the failure', () {
+        'Then the Err branch receives the exception', () {
       // When
       final description = describe(result);
 

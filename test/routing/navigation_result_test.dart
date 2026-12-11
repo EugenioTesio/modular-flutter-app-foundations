@@ -8,7 +8,7 @@ String describe(Result<NavigationResult, NavigationException> outcome) =>
     switch (outcome) {
       Ok(value: RouteCompleted(:final result)) => 'completed:$result',
       Ok(value: RouteCancelled()) => 'cancelled',
-      Err(failure: RouteNotFoundException(:final path)) => 'not found:$path',
+      Err(exception: RouteNotFoundException(:final path)) => 'not found:$path',
     };
 
 void main() {

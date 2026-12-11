@@ -14,7 +14,7 @@ import '../exceptions/navigation_exception.dart';
 /// ([RouteCompleted]) from one the user left ([RouteCancelled]); the class
 /// is `sealed`, so the switch is checked for exhaustiveness.
 ///
-/// This is **not** a failure: navigation that could not start is an [Err]
+/// This is **not** an error: navigation that could not start is an [Err]
 /// holding a [NavigationException] instead.
 @immutable
 sealed class NavigationResult {
@@ -105,8 +105,8 @@ final class RouteCancelled extends NavigationResult {
 ///     selectSource(result['accountId']! as String);
 ///   case Ok(value: RouteCancelled()):
 ///     break;
-///   case Err(:final failure):
-///     logger.warning('Picker unavailable', error: failure);
+///   case Err(:final exception):
+///     logger.warning('Picker unavailable', error: exception);
 /// }
 ///
 /// // The picker returns the choice.
