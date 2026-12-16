@@ -11,7 +11,7 @@ on, it bumps the major version.
   way that breaks existing callers or implementers.
 - [ ] **Breaking**: a public element was removed, renamed, or changed in a way
   that needs consumer changes. This includes adopting a breaking
-  `design_system` or `switchable_state` release.
+  `design_system`, `switchable_state`, or `equatable` release.
 
 ## Migration notes
 
@@ -35,8 +35,8 @@ hosts) must change, with before and after code. Write "None" otherwise. -->
   stay in the micro app that owns them.
 - [ ] No business entitlements: access rules belong to the micro app that
   owns the data.
-- [ ] No wrappers, renames, or `show`/`hide` lists around `design_system` or
-  `switchable_state`: both are re-exported unchanged.
+- [ ] No wrappers, renames, or `show`/`hide` lists around `design_system`,
+  `switchable_state`, or `equatable`: all three are re-exported unchanged.
 - [ ] No new capability: the capability set is fixed. A new one needs a
   specification change first.
 - [ ] No concrete implementations, vendor types, global state, or new runtime
@@ -52,8 +52,8 @@ hosts) must change, with before and after code. Write "None" otherwise. -->
 
 - [ ] `CHANGELOG.md` has an entry under the next version, with the Added,
   Changed, Deprecated, Removed, and Breaking sections.
-- [ ] The entry states the delivered `design_system` and `switchable_state`
-  versions.
+- [ ] The entry states the delivered `design_system`, `switchable_state`, and
+  `equatable` versions.
 
 **Tests**
 

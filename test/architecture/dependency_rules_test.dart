@@ -1,14 +1,19 @@
 // Feature: Foundations dependency allow-list (FR-003, FR-043, FR-053, SC-001).
-// Runtime dependencies are limited to the Flutter SDK, the design system, and
-// switchable_state. Adapters, state libraries, and router packages may only be
-// development dependencies.
+// Runtime dependencies are limited to the Flutter SDK, the design system,
+// switchable_state, and equatable. Adapters, state libraries, and router
+// packages may only be development dependencies.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
 /// Runtime dependencies Foundations is allowed to have.
-const _allowedRuntime = {'flutter', 'design_system', 'switchable_state'};
+const _allowedRuntime = {
+  'flutter',
+  'design_system',
+  'switchable_state',
+  'equatable',
+};
 
 /// Packages that must never be runtime dependencies.
 bool _isDevOnly(String name) =>
@@ -36,7 +41,8 @@ void main() {
     });
 
     test('When its runtime dependencies are read, '
-        'Then they are within {flutter, design_system, switchable_state}', () {
+        'Then they are within '
+        '{flutter, design_system, switchable_state, equatable}', () {
       // When
       final runtime = dependencies.keys.cast<String>().toSet();
 

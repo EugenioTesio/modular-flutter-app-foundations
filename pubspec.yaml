@@ -2,16 +2,16 @@ name: foundations
 description: >-
   Shared contracts for the modular Flutter app, plus the unified design system
   and state-management contract that every micro app uses.
-version: 0.5.0
+version: 0.6.0
 publish_to: none
 
 environment:
   sdk: ^3.13.0
   flutter: ">=3.47.0"
 
-# Runtime dependencies are limited to the Flutter SDK, the design system, and
-# switchable_state (FR-003). Adapters, state libraries, and router packages are
-# development-only (FR-043, FR-053).
+# Runtime dependencies are limited to the Flutter SDK, the design system,
+# switchable_state, and equatable (FR-003). Adapters, state libraries, and
+# router packages are development-only (FR-043, FR-053).
 dependencies:
   flutter:
     sdk: flutter
@@ -23,6 +23,9 @@ dependencies:
       ref: v0.4.0
   # Pinned exactly so every host and micro app resolves one version (FR-042).
   switchable_state: 0.2.0
+  # Value equality for the entities of every micro app's domain layer. Pinned
+  # exactly so every host and micro app resolves one version.
+  equatable: 3.0.0
 
 dev_dependencies:
   flutter_test:
