@@ -44,6 +44,11 @@
 ///   unchanged: declare state with [AppState], read it below a [StateScope],
 ///   and keep screen state with [StateStoreOwner]. The host picks the
 ///   [StateAdapter]; micro apps never construct one.
+/// * **Value equality** with `equatable`, re-exported unchanged: the entities
+///   of a micro app's domain layer extend [Equatable] and list their fields in
+///   [Equatable.props], so they are immutable and compare by value. In debug
+///   builds, [Equatable]'s `toString` prints every prop, so a type that holds
+///   a token, a password, or personal data overrides `toString`.
 ///
 /// This is **not** an implementation: every contract is an interface that
 /// Core implements, and [Injector] only holds the injector Core initializes.
@@ -80,6 +85,7 @@
 /// `package:foundations/testing.dart`.
 ///
 /// @docImport 'package:design_system/design_system.dart';
+/// @docImport 'package:equatable/equatable.dart';
 /// @docImport 'package:switchable_state/switchable_state.dart';
 /// @docImport 'src/capabilities/analytics.dart';
 /// @docImport 'src/capabilities/api_client.dart';
@@ -116,6 +122,7 @@ library;
 
 // Delivered packages, re-exported unchanged: no show, hide, or renames.
 export 'package:design_system/design_system.dart';
+export 'package:equatable/equatable.dart';
 export 'package:switchable_state/switchable_state.dart';
 
 export 'src/capabilities/analytics.dart';

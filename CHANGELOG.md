@@ -8,6 +8,47 @@ Each entry has the same sections, even when one is empty, and states the
 versions of the two packages it delivers. Adopting a breaking change in either
 of them makes the Foundations release breaking too.
 
+## 0.6.0
+
+Delivers `equatable`, so the entities of every micro app's domain layer
+extend `Equatable` and compare by value. Nothing else changes.
+
+**Delivers**
+
+- `design_system` **0.4.0**, pinned by the git tag `v0.4.0` of
+  [`modular-flutter-app-design-system`](https://github.com/EugenioTesio/modular-flutter-app-design-system),
+  unchanged.
+- `switchable_state` **0.2.0**, pinned exactly, unchanged.
+- `equatable` **3.0.0**, pinned exactly. New in this release.
+
+All three are re-exported unchanged from `package:foundations/foundations.dart`.
+
+### Added
+
+- `equatable` 3.0.0 is a runtime dependency and is re-exported, so
+  `Equatable` and `EquatableConfig` come with the single Foundations import.
+  A micro app's entities extend `Equatable` and list their fields in `props`.
+  In debug builds `Equatable.toString` prints every prop, so an entity that
+  holds a token, a password, or personal data overrides `toString`.
+
+### Changed
+
+None.
+
+### Deprecated
+
+None.
+
+### Removed
+
+None.
+
+### Breaking
+
+None for Foundations' own API. A module that already depends on another
+`equatable` version must move to 3.0.0, or drop its own dependency and use
+the re-export.
+
 ## 0.5.0
 
 **Breaking.** Renames the error-related names that said "failure", adds the

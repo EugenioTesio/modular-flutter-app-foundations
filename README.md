@@ -22,22 +22,27 @@ final sameAnalytics =
     Injector.I.get<Analytics>(instanceName: AccountsMicroApp.microAppId)!;
 ```
 
-Foundations also delivers two first-party packages, re-exported unchanged:
+Foundations also delivers three packages, re-exported unchanged:
 
 - `design_system` **0.4.0**: tokens, themes, and accessible components, from
   its own repository,
   [`modular-flutter-app-design-system`](https://github.com/EugenioTesio/modular-flutter-app-design-system).
 - `switchable_state` **0.2.0**: the state-management contract. The host
   chooses the adapter, which must be a 0.2 adapter.
+- `equatable` **3.0.0**: value equality. The entities of a micro app's domain
+  layer extend `Equatable` and list their fields in `props`, so they are
+  immutable and compare by value. In debug builds `Equatable.toString` prints
+  every prop, so an entity that holds a token, a password, or personal data
+  overrides `toString`.
 
-These are the versions that Foundations 0.5.0 delivers. `CHANGELOG.md` states
+These are the versions that Foundations 0.6.0 delivers. `CHANGELOG.md` states
 which version of each package every release delivers.
 
 ## Entry points
 
 | Import | For | Provides |
 |--------|-----|----------|
-| `package:foundations/foundations.dart` | Micro apps, Core, hosts | Every contract, plus the re-exported `design_system` and `switchable_state` |
+| `package:foundations/foundations.dart` | Micro apps, Core, hosts | Every contract, plus the re-exported `design_system`, `switchable_state`, and `equatable` |
 | `package:foundations/testing.dart` | Test suites of Core and stubs | `InterModuleConformance`, which checks an `InterModuleCommunication` implementation |
 
 Nothing under `lib/src/` can be imported directly.
@@ -51,10 +56,10 @@ dependencies:
   foundations:
     git:
       url: https://github.com/EugenioTesio/modular-flutter-app-foundations.git
-      ref: v0.5.0
+      ref: v0.6.0
 ```
 
-Do not add `design_system` or `switchable_state` yourself. Pub resolves them
+Do not add `design_system`, `switchable_state`, or `equatable` yourself. Pub resolves them
 through Foundations, so every module uses the same versions.
 
 ## Guide: publish data in one micro app and use it in another
@@ -335,8 +340,9 @@ surface stays small. A change is rejected when it adds any of the following:
 - **Business entitlements.** The permissions contract covers only device
   permissions. Who may see or do what is decided by the micro app that owns
   the data.
-- **Wrappers around `design_system` or `switchable_state`.** Both are
-  re-exported unchanged, with no wrappers, renames, or `show`/`hide` lists.
+- **Wrappers around `design_system`, `switchable_state`, or `equatable`.**
+  All three are re-exported unchanged, with no wrappers, renames, or
+  `show`/`hide` lists.
 - **A new capability.** The capability set is fixed: app info, API client,
   analytics, crash reporting, logging, feature flags, key-value storage
   (general and secure), navigation, session, and device permissions. Adding
@@ -347,7 +353,7 @@ surface stays small. A change is rejected when it adds any of the following:
   exceptions, `ModularAppContainer`, and the `Injector` access point, and none
   of them implements a contract (`test/architecture/no_implementations_test.dart`).
   The one global is the injector a host initializes as `Injector.I`. The runtime dependencies are
-  `flutter`, `design_system`, and `switchable_state`.
+  `flutter`, `design_system`, `switchable_state`, and `equatable`.
 
 ## Versioning and deprecation
 
@@ -357,16 +363,16 @@ surface stays small. A change is rejected when it adds any of the following:
 - Removing, renaming, or changing a public element in a way that breaks
   callers or implementers is a breaking change. Its changelog entry includes
   migration notes.
-- Adopting a breaking `design_system` or `switchable_state` release makes the
-  Foundations release breaking too.
+- Adopting a breaking `design_system`, `switchable_state`, or `equatable`
+  release makes the Foundations release breaking too.
 - A public element is marked `@Deprecated`, naming its replacement, for at
   least one minor release before it is removed.
 - An endpoint changes incompatibly under a new versioned address, such as
   `/cards/v2/home-banner`. The provider keeps serving the old address until
   its consumers have moved.
 - Each `CHANGELOG.md` entry has Added, Changed, Deprecated, Removed, and
-  Breaking sections. It also states the `design_system` and
-  `switchable_state` versions the release delivers.
+  Breaking sections. It also states the `design_system`,
+  `switchable_state`, and `equatable` versions the release delivers.
 
 The pull request template walks through these checks.
 
