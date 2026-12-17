@@ -1,4 +1,5 @@
 /// @docImport '../capabilities/session_context.dart';
+/// @docImport 'api_call_interceptor.dart';
 library;
 
 import 'package:flutter/foundation.dart';
@@ -33,8 +34,8 @@ enum ApiMethod {
 /// tests. Most micro app code builds it implicitly through
 /// [ApiClientShortcuts].
 ///
-/// This is **not** where credentials go: the implementation attaches them
-/// and overrides any header of the same name.
+/// This is **not** where credentials go: an [ApiCallInterceptor] the host
+/// lists attaches them, and its header replaces one of the same name.
 ///
 /// Usage from a micro app:
 /// ```dart
@@ -79,8 +80,8 @@ final class ApiRequest {
 
   /// Extra headers to send, compared by content.
   ///
-  /// The implementation sets the credential headers itself and overrides any
-  /// header of the same name supplied here.
+  /// An [ApiCallInterceptor] the host lists sets the credential headers,
+  /// replacing any header of the same name supplied here.
   final Map<String, String> headers;
 
   /// Optional JSON-encodable body.
@@ -188,14 +189,15 @@ final class ApiResponse {
 /// [ApiClientShortcuts] methods. Handle the outcome with a `switch` over the
 /// returned `Result`.
 ///
-/// This is **not** where credentials are handled: the implementation
-/// attaches the session's credentials, so micro apps never see, store, or
-/// log tokens (they are not on [SessionContext] either).
+/// This is **not** where credentials are handled: an [ApiCallInterceptor]
+/// the host lists attaches the session's credentials, so micro apps never
+/// see, store, or log tokens (they are not on [SessionContext] either).
 ///
 /// Built-in: Core implements it, resolves each path against the current
-/// environment's base address, and gives it to each micro app through its
-/// context. In tests, implement [send] with a fake that returns canned
-/// results; no network is involved.
+/// environment's base address, runs the host's [ApiCallInterceptor]s around
+/// each call, and gives it to each micro app through its context. In tests,
+/// implement [send] with a fake that returns canned results; no network is
+/// involved.
 ///
 /// Usage from a micro app:
 /// ```dart

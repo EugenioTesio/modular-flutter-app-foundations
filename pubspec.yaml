@@ -2,7 +2,7 @@ name: foundations
 description: >-
   Shared contracts for the modular Flutter app, plus the unified design system
   and state-management contract that every micro app uses.
-version: 0.6.0
+version: 0.7.0
 publish_to: none
 
 environment:

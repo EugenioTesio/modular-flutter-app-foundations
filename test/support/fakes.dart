@@ -56,6 +56,46 @@ final class RecordingApiClient implements ApiClient {
 }
 
 // ---------------------------------------------------------------------------
+// API call interceptor handlers
+// ---------------------------------------------------------------------------
+
+/// Records the decisions an interceptor gives before a call is sent, as
+/// `next`, `resolve`, or `reject` with the value it was given.
+final class RecordingApiCallRequestHandler implements ApiCallRequestHandler {
+  /// Every decision, in order, as `(name, value)` pairs.
+  final List<(String, Object)> decisions = [];
+
+  @override
+  void next(ApiCall call) => decisions.add(('next', call));
+
+  @override
+  void resolve(ApiResponse response) => decisions.add(('resolve', response));
+
+  @override
+  void reject(ApiException exception) => decisions.add(('reject', exception));
+}
+
+/// Records the decisions an interceptor gives for a failed call, as `next`,
+/// `resolve`, `reject`, or `retry` with the value it was given.
+final class RecordingApiCallErrorHandler implements ApiCallErrorHandler {
+  /// Every decision, in order, as `(name, value)` pairs; `retry` has no
+  /// value.
+  final List<(String, Object?)> decisions = [];
+
+  @override
+  void next(ApiException exception) => decisions.add(('next', exception));
+
+  @override
+  void resolve(ApiResponse response) => decisions.add(('resolve', response));
+
+  @override
+  void reject(ApiException exception) => decisions.add(('reject', exception));
+
+  @override
+  void retry() => decisions.add(('retry', null));
+}
+
+// ---------------------------------------------------------------------------
 // Analytics and crash reporting
 // ---------------------------------------------------------------------------
 
