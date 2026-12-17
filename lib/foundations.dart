@@ -12,6 +12,11 @@
 ///   [CrashReporter], [AppLogger], [FeatureFlags], [KeyValueStore] and
 ///   [SecureKeyValueStore], [AppNavigator], [SessionContext], and
 ///   [DevicePermissions].
+/// * **API call interceptors**: [ApiCallInterceptor], which runs around every
+///   call of every [ApiClient], before it is sent and when it fails, and
+///   decides through an [ApiCallRequestHandler] or an [ApiCallErrorHandler]
+///   what happens next, the way a Dio interceptor does. The host lists them;
+///   a micro app that offers one, such as the auth micro app, implements it.
 /// * **Micro app integration**: [MicroApp], [MicroAppContext], and the
 ///   router-neutral route tree ([MicroAppRoute] and [MicroAppRouteGroup]),
 ///   so any host integrates any micro app the same way, and
@@ -88,6 +93,7 @@
 /// @docImport 'package:equatable/equatable.dart';
 /// @docImport 'package:switchable_state/switchable_state.dart';
 /// @docImport 'src/capabilities/analytics.dart';
+/// @docImport 'src/capabilities/api_call_interceptor.dart';
 /// @docImport 'src/capabilities/api_client.dart';
 /// @docImport 'src/capabilities/app_info.dart';
 /// @docImport 'src/capabilities/app_logger.dart';
@@ -126,6 +132,7 @@ export 'package:equatable/equatable.dart';
 export 'package:switchable_state/switchable_state.dart';
 
 export 'src/capabilities/analytics.dart';
+export 'src/capabilities/api_call_interceptor.dart';
 export 'src/capabilities/api_client.dart';
 export 'src/capabilities/app_info.dart';
 export 'src/capabilities/app_logger.dart';

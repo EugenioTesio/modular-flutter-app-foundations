@@ -8,6 +8,52 @@ Each entry has the same sections, even when one is empty, and states the
 versions of the two packages it delivers. Adopting a breaking change in either
 of them makes the Foundations release breaking too.
 
+## 0.7.0
+
+Adds `ApiCallInterceptor`, the contract that runs around every backend call:
+before it is sent, and when it fails. Like a Dio interceptor, it decides
+through a handler what happens next.
+
+**Delivers**
+
+- `design_system` **0.4.0**, pinned by the git tag `v0.4.0` of
+  [`modular-flutter-app-design-system`](https://github.com/EugenioTesio/modular-flutter-app-design-system),
+  unchanged.
+- `switchable_state` **0.2.0**, pinned exactly, unchanged.
+- `equatable` **3.0.0**, pinned exactly, unchanged.
+
+All three are re-exported unchanged from `package:foundations/foundations.dart`.
+
+### Added
+
+- `ApiCallInterceptor`, with `onRequest(call, handler)` and
+  `onError(call, exception, handler)`. A host lists interceptors in its
+  configuration, and Core runs them on every call of every micro app. A micro
+  app that offers one, such as the auth micro app, implements it.
+- `ApiCallRequestHandler`, with `next`, `resolve`, and `reject`, and
+  `ApiCallErrorHandler`, which adds `retry` and sends a failed call again,
+  once. Core implements both.
+- `ApiCall`, the call an interceptor sees: method, resolved address, owner,
+  `isRetry`, and headers whose names compare without case. It replaces
+  Core's `CoreApiCall`.
+
+### Changed
+
+- The docs of `ApiRequest` and `ApiClient` say that an `ApiCallInterceptor`
+  the host lists attaches credentials.
+
+### Deprecated
+
+None.
+
+### Removed
+
+None.
+
+### Breaking
+
+None.
+
 ## 0.6.0
 
 Delivers `equatable`, so the entities of every micro app's domain layer

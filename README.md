@@ -35,7 +35,7 @@ Foundations also delivers three packages, re-exported unchanged:
   every prop, so an entity that holds a token, a password, or personal data
   overrides `toString`.
 
-These are the versions that Foundations 0.6.0 delivers. `CHANGELOG.md` states
+These are the versions that Foundations 0.7.0 delivers. `CHANGELOG.md` states
 which version of each package every release delivers.
 
 ## Entry points
@@ -56,7 +56,7 @@ dependencies:
   foundations:
     git:
       url: https://github.com/EugenioTesio/modular-flutter-app-foundations.git
-      ref: v0.6.0
+      ref: v0.7.0
 ```
 
 Do not add `design_system`, `switchable_state`, or `equatable` yourself. Pub resolves them
@@ -326,8 +326,48 @@ contract, live in that micro app, not in Foundations.
 The host connects that stream to Core, which re-sends each change through
 `SessionContext`. Until the first state arrives, the session is
 `Unauthenticated`. The App Shell, and each micro app's example project that
-needs sign-in, connect the auth micro app through `core_kit`, a package in its
-own repository that depends on Core and the auth micro app.
+needs sign-in, connect the auth micro app through `core_kit`, a package in
+Core's repository that depends on Core and the auth micro app.
+
+## API call interceptors
+
+`ApiCallInterceptor` runs around every call sent through an `ApiClient`:
+`onRequest` before the call is sent, and `onError` when it fails. Like a Dio
+interceptor, each method decides through its handler what happens next:
+
+- `ApiCallRequestHandler`: `next` to go on, `resolve` to answer without
+  sending, or `reject` to stop the call.
+- `ApiCallErrorHandler`: `next` to pass the exception on, `resolve`,
+  `reject`, or `retry` to send the call again, once.
+
+The host lists its interceptors, and Core runs them on every call of every
+micro app, in that order. A micro app that offers one implements it: the auth
+micro app's interceptor sets the access token on each call, and on a `401`
+renews it and asks for a retry. Hosts list it last, so its `Authorization`
+header wins.
+
+```dart
+final class DeviceIdInterceptor implements ApiCallInterceptor {
+  const DeviceIdInterceptor(this.deviceId);
+
+  final String deviceId;
+
+  @override
+  Future<void> onRequest(ApiCall call, ApiCallRequestHandler handler) async {
+    call.headers['X-Device-Id'] = deviceId;
+    handler.next(call);
+  }
+
+  @override
+  Future<void> onError(
+    ApiCall call,
+    ApiException exception,
+    ApiCallErrorHandler handler,
+  ) async {
+    handler.next(exception);
+  }
+}
+```
 
 ## Inclusion rules
 
