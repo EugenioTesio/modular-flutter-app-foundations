@@ -69,11 +69,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v0.4.0"
-      resolved-ref: "9ed73455518a318f621a55b4a2cb3a0f8cbe01e0"
+      ref: "v0.4.1"
+      resolved-ref: "67d30c46fc2ab0264966509d67e137899133df14"
       url: "https://github.com/EugenioTesio/modular-flutter-app-design-system.git"
     source: git
-    version: "0.4.0"
+    version: "0.4.1"
   equatable:
     dependency: "direct main"
     description:
