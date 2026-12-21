@@ -8,6 +8,44 @@ Each entry has the same sections, even when one is empty, and states the
 versions of the two packages it delivers. Adopting a breaking change in either
 of them makes the Foundations release breaking too.
 
+## 0.7.1
+
+Delivers design_system 0.4.1, which keeps a page's primary action above the
+on-screen keyboard. The contracts don't change. Compatible with 0.7.0.
+
+**Delivers**
+
+- `design_system` **0.4.1**, pinned by the git tag `v0.4.1` of
+  [`modular-flutter-app-design-system`](https://github.com/EugenioTesio/modular-flutter-app-design-system).
+  Its
+  [changelog](https://github.com/EugenioTesio/modular-flutter-app-design-system/blob/v0.4.1/CHANGELOG.md)
+  has the details.
+- `switchable_state` **0.2.0**, pinned exactly, unchanged.
+- `equatable` **3.0.0**, pinned exactly, unchanged.
+
+All three are re-exported unchanged from `package:foundations/foundations.dart`.
+
+### Added
+
+None.
+
+### Changed
+
+- `DsPageScaffold.primaryAction` sits right above the keyboard while it is
+  open, instead of behind it.
+
+### Deprecated
+
+None.
+
+### Removed
+
+None.
+
+### Breaking
+
+None.
+
 ## 0.7.0
 
 Adds `ApiCallInterceptor`, the contract that runs around every backend call:

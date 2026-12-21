@@ -24,7 +24,7 @@ final sameAnalytics =
 
 Foundations also delivers three packages, re-exported unchanged:
 
-- `design_system` **0.4.0**: tokens, themes, and accessible components, from
+- `design_system` **0.4.1**: tokens, themes, and accessible components, from
   its own repository,
   [`modular-flutter-app-design-system`](https://github.com/EugenioTesio/modular-flutter-app-design-system).
 - `switchable_state` **0.2.0**: the state-management contract. The host
@@ -35,7 +35,7 @@ Foundations also delivers three packages, re-exported unchanged:
   every prop, so an entity that holds a token, a password, or personal data
   overrides `toString`.
 
-These are the versions that Foundations 0.7.0 delivers. `CHANGELOG.md` states
+These are the versions that Foundations 0.7.1 delivers. `CHANGELOG.md` states
 which version of each package every release delivers.
 
 ## Entry points
@@ -56,7 +56,7 @@ dependencies:
   foundations:
     git:
       url: https://github.com/EugenioTesio/modular-flutter-app-foundations.git
-      ref: v0.7.0
+      ref: v0.7.1
 ```
 
 Do not add `design_system`, `switchable_state`, or `equatable` yourself. Pub resolves them
